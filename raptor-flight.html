@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Raptor Flight</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--fg:#c8ffd8;--bg:#0b1020;--panel:rgba(0,0,0,.5);--warn:#ff5a5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070f}}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font:14px ui-monospace,Menlo,Consolas,monospace}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#ov{position:absolute;inset:0}
+.p{position:absolute;background:var(--panel);padding:8px 12px;border-radius:8px;line-height:1.5;white-space:pre}
+#tl{left:12px;top:calc(12px + env(safe-area-inset-top,0px))}
+#tr{right:12px;top:calc(12px + env(safe-area-inset-top,0px));text-align:right}
+#bl{left:12px;bottom:12px}
+#dbg{position:absolute;right:12px;bottom:12px;font-size:11px;opacity:.75;background:var(--panel);padding:4px 8px;border-radius:6px;white-space:pre}
+#cock{position:absolute;inset:0;width:100%;height:100%;display:none}
+#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid var(--fg);border-radius:50%;opacity:.7}
+#cross:after{content:"";position:absolute;left:11px;top:11px;width:4px;height:4px;background:var(--fg);border-radius:50%}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.88);text-align:center;padding:16px}
+.box{max-width:560px;line-height:1.55}
+.box h1{margin:0 0 8px;font-size:26px}
+.box p{margin:6px 0}
+.go{color:#ffe36a;animation:b 1.2s infinite}
+@keyframes b{50%{opacity:.35}}
+.btn{background:rgba(80,160,255,.12);color:#8fd0ff;border:1px solid rgba(80,160,255,.4);border-radius:7px;padding:9px 24px;font:13px ui-monospace,Menlo,monospace;cursor:pointer;transition:background .15s;white-space:nowrap}
+.btn:hover,.btn:focus{background:rgba(80,160,255,.28);outline:none}
+.scard{background:rgba(255,255,255,.05);border:2px solid rgba(80,160,255,.2);border-radius:10px;padding:13px;cursor:pointer;text-align:left;transition:border-color .15s}
+.scard:hover{border-color:rgba(80,160,255,.65)}
+</style></head><body>
+<div id="hud"><svg id="cock" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="#141a22"><polygon points="0,100 0,87 28,83.5 72,83.5 100,87 100,100"/><polygon points="0,0 4.5,0 23,83.5 0,87"/><polygon points="100,0 95.5,0 77,83.5 100,87"/><rect width="100" height="3"/></g><polygon points="28,83.5 72,83.5 100,87 0,87" fill="#222c38"/></svg><canvas id="ov"></canvas><div id="cross"></div><div id="tl" class="p"></div><div id="tr" class="p"></div><div id="bl" class="p"></div><div id="dbg"></div><div id="tut" style="display:none;position:absolute;top:12%;left:50%;transform:translateX(-50%);max-width:580px;width:92%;text-align:center;font:bold 14px ui-monospace,Menlo,monospace;color:#80ffcc;text-shadow:0 0 8px #000;background:rgba(0,25,20,.82);padding:8px 20px;border-radius:8px;border:1px solid rgba(80,220,160,.35);pointer-events:none;line-height:1.5;z-index:4"></div></div>
+<div id="menu">
+ <div id="scr-home" class="box" style="max-width:580px">
+  <h1 style="letter-spacing:2px">&#9992; RAPTOR FLIGHT</h1>
+  <div style="margin:12px 0 18px"><span style="color:#8fd0ff">Callsign: </span><input id="cs-input" value="Hornet Alpha" maxlength="20" style="background:rgba(0,20,40,.8);color:#8fd0ff;border:1px solid rgba(80,160,255,.5);border-radius:5px;padding:4px 10px;font:14px ui-monospace,monospace;width:180px"></div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px">
+   <button class="btn" onclick="showScr('scr-scenes')">&#9654; SPIELEN</button>
+   <button class="btn" onclick="startTutorial()">&#10067; TUTORIAL</button>
+   <button class="btn" onclick="showScr('scr-taktik')">&#128218; TAKTIK</button>
+  </div>
+  <p style="font-size:11px;color:#4d6a8a;line-height:1.65;margin:0">Joystick: X/Y=Rollen/Nicken &middot; Trigger=Schiessen &middot; Taste 2=Rakete &middot; Taste 3=Flares &middot; Taste 4=Zeitlupe<br>Gas einlernen: Hebel auf Leerlauf &rarr; <b style="color:#8fd0ff">G</b> &rarr; Hebel bewegen &nbsp;&middot;&nbsp; Seitenruder: <b style="color:#8fd0ff">H</b> &nbsp;&middot;&nbsp; Cockpit/Aussen: <b style="color:#8fd0ff">C</b> &nbsp;&middot;&nbsp; Pause: <b style="color:#8fd0ff">ESC</b></p>
+  <p id="gps" style="font-size:11px;color:#ffa040;margin:8px 0 0"></p>
+  <p style="margin:10px 0 0;text-align:center"><button class="btn" onclick="showScr('scr-admin')" style="font-size:11px;padding:4px 12px;opacity:.45;border-color:rgba(255,160,0,.3);color:#aa8040">&#128274; GEHEIMBEREICH</button></p>
+ </div>
+ <div id="scr-scenes" class="box" style="display:none;max-width:680px">
+  <h1 style="font-size:19px;margin-bottom:14px">SZENARIO WAHLEN</h1>
+  <div id="scene-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+  <div class="scard" onclick="startScene(SCENES[0])" style="cursor:pointer">
+    <div style="font-size:10px;color:#ffa040;margin-bottom:4px">Standard</div>
+    <b style="color:#8fd0ff;font-size:13px">Op. Alpha</b>
+    <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">8 Jaeger abschiessen, dann landen.</p>
+  </div>
+  <div class="scard" onclick="startScene(SCENES[1])" style="cursor:pointer">
+    <div style="font-size:10px;color:#ffa040;margin-bottom:4px">Zeitkritisch &middot; 120s</div>
+    <b style="color:#8fd0ff;font-size:13px">Op. Bravo</b>
+    <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">5 Bomber in 120 s abschiessen, dann landen.</p>
+  </div>
+  <div class="scard" onclick="startScene(SCENES[2])" style="cursor:pointer">
+    <div style="font-size:10px;color:#ffa040;margin-bottom:4px">Nacht</div>
+    <b style="color:#8fd0ff;font-size:13px">Op. Delta</b>
+    <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">10 Abschuesse im Dunkeln &#8211; nur das Radar hilft.</p>
+  </div>
+  <div class="scard" onclick="startScene(SCENES[3])" style="cursor:pointer">
+    <div style="font-size:10px;color:#ffa040;margin-bottom:4px">Elite</div>
+    <b style="color:#8fd0ff;font-size:13px">Op. Omega</b>
+    <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">6 Feind-Asse. Kein Timer, keine Gnade.</p>
+  </div>
+  <div class="scard" onclick="startScene(SCENES[4])" style="cursor:pointer">
+    <div style="font-size:10px;color:#ffa040;margin-bottom:4px">Flugzeugtraeger</div>
+    <b style="color:#8fd0ff;font-size:13px">Op. Neptun</b>
+    <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">Start &amp; Landung auf dem Traeger. 5 Feinde abschiessen.</p>
+  </div>
+
+</div>
+  <button class="btn" onclick="showScr('scr-home')">&#8592; ZURUCK</button>
+ </div>
+ <div id="scr-over" class="box" style="display:none;max-width:500px">
+  <p id="mtxt" style="font-size:16px;line-height:1.65;margin:0 0 8px"></p>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+   <button class="btn" onclick="restart()">&#8634; NOCHMAL</button>
+   <button class="btn" onclick="showScr('scr-home')">&#8962; HAUPTMENU</button>
+  </div>
+ </div>
+
+ <div id="scr-taktik" class="box" style="display:none;max-width:720px;text-align:left;max-height:88vh;overflow-y:auto">
+  <h1 style="font-size:19px;margin-bottom:4px;text-align:center">&#128218; TAKTISCHE REFERENZ</h1>
+  <p style="text-align:center;font-size:11px;color:#5577aa;margin-bottom:16px">Alle Manöver und ihre Gegenmaßnahmen auf einen Blick</p>
+
+  <p style="color:#ffa040;font-size:12px;letter-spacing:1px;margin:0 0 8px">▸ GEGNER-MANÖVER</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+   <div class="scard">
+    <b style="color:#ff9090">&#9670; SCHERENMANÖVER</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0 3px"><b style="color:#c8ffd8">Was passiert:</b> Der Gegner wechselt scharf Links/Rechts quer zu dir – er versucht, dein Fadenkreuz zu überlisten und dich zur Übersteuerung zu verleiten.</p>
+    <p style="font-size:11px;color:#8899aa;margin:3px 0"><b style="color:#ff9090">&#10003; Konter:</b> Nicht mitziehen! Tempo ändern (Gas weg oder rein), um den Rhythmus zu brechen. Kurz aussteigen, neu ansetzen.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#ff9090">&#9670; FASSROLLE</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0 3px"><b style="color:#c8ffd8">Was passiert:</b> Gegner dreht einen großen Kreisbogen seitlich um dich – er will dein Fadenkreuz passieren lassen und dann von einer anderen Seite angreifen.</p>
+    <p style="font-size:11px;color:#ff9090;margin:3px 0"><b style="color:#ff9090">&#10003; Konter:</b> Scharf eindrehen (Richtung der Rolle) und mitdrehen – verkürzt den Bogen und bringt ihn in Reichweite. Oder kurz gas wegnehmen.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#ff9090">&#9670; IMMELMANN</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0 3px"><b style="color:#c8ffd8">Was passiert:</b> Gegner taucht kurz ab, zieht dann steil hoch und dreht um – er kommt jetzt von oben und von vorne auf dich zu.</p>
+    <p style="font-size:11px;color:#ff9090;margin:3px 0"><b style="color:#ff9090">&#10003; Konter:</b> Nicht geradeaus fliegen! Seitlich ausweichen bevor er zurückkommt. Höhe halten oder selbst steigen – er verliert Tempo oben.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#ff9090">&#9670; STEIGEN</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0 3px"><b style="color:#c8ffd8">Was passiert:</b> Gegner gewinnt Höhenvorteil, kreist oben und greift von schräg oben an – auf dem Radar als Aufwärtspfeil sichtbar.</p>
+    <p style="font-size:11px;color:#ff9090;margin:3px 0"><b style="color:#ff9090">&#10003; Konter:</b> Radar beobachten! Selbst steigen (W/↑) oder seitlich ausweichen bevor er im Sturzflug ist. Rakete frühzeitig sperren.</p>
+   </div>
+  </div>
+
+  <p style="color:#ffa040;font-size:12px;letter-spacing:1px;margin:0 0 8px">▸ DEINE AUSWEICHTAKTIKEN</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+   <div class="scard">
+    <b style="color:#80ffcc">&#9654; BREAK TURN</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0"><b style="color:#c8ffd8">Wann:</b> Gegner schießt auf dich (rot – ZIELT AUF MICH im HUD).<br><b style="color:#80ffcc">Wie:</b> Scharf in eine Richtung ziehen (◄►) + gleichzeitig aufwärts (↑). Bullets fliegen vorbei, Gegner verliert Lock.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#80ffcc">&#9654; SCHEREN-GEGENMANÖVER</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0"><b style="color:#c8ffd8">Wann:</b> Jemand sitzt dir hartnäckig auf dem Schwanz.<br><b style="color:#80ffcc">Wie:</b> Abwechselnd scharf Links/Rechts rollen (◄►) ohne geradeaus zu fliegen – er kann nicht stabil zielen.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#80ffcc">&#9654; FLARES (F / Taste 3)</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0"><b style="color:#c8ffd8">Wann:</b> Raketenalarm! Sofort reagieren.<br><b style="color:#80ffcc">Wie:</b> F oder Joystick-Taste 3 drücken – Flares locken die Rakete vom Kurs ab. Maximal 8 Stück, sparsam einsetzen.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#80ffcc">&#9654; HÖHENVORTEIL NUTZEN</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0"><b style="color:#c8ffd8">Wann:</b> Vor dem Angriff oder wenn du Abstand brauchst.<br><b style="color:#80ffcc">Wie:</b> Steige hoch (W + Gas), dann im Sturzflug angreifen – gibt extra Tempo und schwierigen Schusswinkel für den Gegner.</p>
+   </div>
+  </div>
+
+  <p style="color:#ffa040;font-size:12px;letter-spacing:1px;margin:0 0 8px">▸ WAFFENEINSATZ</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px">
+   <div class="scard">
+    <b style="color:#ffd36a">&#9654; KANONE</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0">Geeignet für Jäger und Asse aus der Hinterposition (6-Uhr). Kurze Feuerstöße – Dauerfeuer überhitzt die Kanone. Horizont unten links zeigt Hitze an.</p>
+   </div>
+   <div class="scard">
+    <b style="color:#ffd36a">&#9654; RAKETE (M / Taste 2)</b>
+    <p style="font-size:11px;color:#8899aa;margin:5px 0">Ziel ~1,5s im Fadenkreuz halten bis ZIEL ERFASST erscheint. Ideal gegen Bomber (zu langsam zum Ausweichen). Nach Schuss sofort Richtung wechseln!</p>
+   </div>
+  </div>
+
+  <p style="color:#5577aa;font-size:11px;margin-bottom:14px;line-height:1.6">
+   <b style="color:#8fd0ff">Gegnertypen im Blick:</b> Jäger (rot) = Standard. Bomber (orange) = langsam, zäh, fliegen in Gruppen, Raketen ab Stufe 2. Ass (gelb) = schnell, wendig, aggressiver Immelmann.<br>
+   <b style="color:#8fd0ff">HUD-Hinweise:</b> Roter Rahmen + Warnung = Gegner zielt auf dich. Manöver-Label (SCHERE/FASSROLLE/IMMELMANN/STEIGT) zeigt aktuelle Taktik.
+  </p>
+  <div style="text-align:center"><button class="btn" onclick="showScr('scr-home')">&#8592; ZURUCK</button></div>
+ </div>
+ <div id="scr-admin" class="box" style="display:none;max-width:400px">
+  <h1 style="font-size:18px;margin-bottom:4px">&#128274; GEHEIMBEREICH</h1>
+  <p style="color:#889aaa;font-size:12px;margin-bottom:18px">Autorisierungscode erforderlich</p>
+  <div style="margin:0 0 14px;display:flex;justify-content:center">
+   <input id="admin-code" type="password" maxlength="6" placeholder="&#11835;&#11835;&#11835;&#11835;" autocomplete="off"
+    style="background:rgba(0,20,40,.85);color:#8fd0ff;border:1px solid rgba(80,160,255,.5);border-radius:6px;padding:10px 20px;font:22px ui-monospace,monospace;width:160px;text-align:center;letter-spacing:10px"
+    onkeydown="if(event.key==='Enter')checkAdminCode()">
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center">
+   <button class="btn" onclick="checkAdminCode()">ENTER</button>
+   <button class="btn" onclick="showScr('scr-home')">&#8592; ZURUCK</button>
+  </div>
+  <p id="admin-msg" style="color:#ff5a5a;font-size:12px;margin-top:12px;min-height:16px;text-align:center"></p>
+ </div>
+ <div id="scr-classified" class="box" style="display:none;max-width:520px">
+  <div style="color:#ffa040;font-size:11px;letter-spacing:2px;margin-bottom:4px">&#9888; ZUGANG GESTATTET</div>
+  <h1 style="font-size:18px;margin-bottom:4px;color:#ffd36a">KLASSIFIZIERTE MISSIONEN</h1>
+  <p style="color:#889aaa;font-size:11px;margin-bottom:16px">Nur f&uuml;r autorisiertes Personal</p>
+  <div class="scard" onclick="startScene(SCENES[5])" style="cursor:pointer;border-color:rgba(255,120,0,.45);margin-bottom:16px">
+   <div style="font-size:10px;color:#ffa040;margin-bottom:4px">&#9888; GEHEIM &middot; Bodenziel &middot; 180s</div>
+   <b style="color:#ffd36a;font-size:13px">Op. Blitz</b>
+   <p style="font-size:11px;color:#889aaa;margin:5px 0 0;line-height:1.4">4 Bodenziele mit Bomben vernichten (B-Taste). Jager-Verteidigung. 180 Sekunden.</p>
+  </div>
+  <button class="btn" onclick="showScr('scr-home')">&#8592; ZURUCK</button>
+ </div>
+</div>
+<div id="pause" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);align-items:center;justify-content:center;z-index:10">
+ <div class="box" style="text-align:center;background:rgba(5,12,28,.95);border:1px solid rgba(80,160,255,.3);border-radius:12px;padding:28px 36px">
+  <h1 style="font-size:22px;margin-bottom:18px">&#9208; PAUSE</h1>
+  <div style="display:flex;flex-direction:column;gap:11px">
+   <button class="btn" onclick="togglePause()">&#9654; FORTSETZEN (ESC)</button>
+   <button class="btn" onclick="restart()">&#8634; NEU STARTEN</button>
+   <button class="btn" onclick="gotoMain()">&#8962; HAUPTMENU</button>
+  </div>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const V=THREE.Vector3,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(),SKY=0x7fb2e5;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,400,3600);
+const cam=new THREE.PerspectiveCamera(85,innerWidth/innerHeight,1,6000);
+const hemi=new THREE.HemisphereLight(0xffffff,0x445533,.9);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(300,500,200);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000),new THREE.MeshStandardMaterial({color:0x4b7d3b,roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const grid=new THREE.GridHelper(6000,60,0x3a6a2c,0x3a6a2c);grid.position.y=.3;scene.add(grid);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.7});
+const cones=[];for(let i=0;i<160;i++){const r=rnd(120,420),h=rnd(150,700),m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),mat(h>450?0x8a8f98:0x6b5a45));m.position.y=h/2;scene.add(m);cones.push({m,x:rnd(-6000,6000),z:rnd(-6000,6000),r,h})}
+function makePlane(c){const g=new THREE.Group(),m=mat(c),d=mat(0x222a33);
+ const add=(geo,mm,x,y,z)=>{const o=new THREE.Mesh(geo,mm);o.position.set(x,y,z);g.add(o);return o};
+ add(new THREE.BoxGeometry(1.6,1.4,8),m,0,0,0);add(new THREE.ConeGeometry(.8,2.6,8),m,0,0,-5.2).rotation.x=-Math.PI/2;
+ add(new THREE.BoxGeometry(13,.25,2.6),d,0,0,.8);add(new THREE.BoxGeometry(5,.2,1.4),d,0,0,3.8);add(new THREE.BoxGeometry(.2,2,1.6),d,0,1.2,3.6);return g}
+const me=makePlane(0x3a7bd5);scene.add(me);
+const bG=new THREE.BoxGeometry(.3,.3,5),bP=new THREE.MeshBasicMaterial({color:0xffee55}),bE=new THREE.MeshBasicMaterial({color:0xff3333});
+const fxG=new THREE.SphereGeometry(1,6,6),fxM=new THREE.MeshBasicMaterial({color:0xffa030});
+let phase=0,pk=0,grounded=false,slowT=0,hlCd=0,hlCam=false,hlPos=new V(),flN=6,flCd=0,em=[],fl=[],vyv=0,endMsg='Abgeschossen!',ammo=4,mslCd=0,lockT=0,lockTgt=null,ms=[],ext=false,cal={thr:null,yaw:null},calMode=null,heat=0,jam=false,state='menu',overT=0,hp=100,score=0,kills=0,throttle=.6,speed=80,fireCd=0,spawnT=0,shake=0,fc=0,rdCd=0,rdLandT=0;
+let bul=[],en=[],fx=[],bombs=[],targetObjs=[],numTargets=4,targetsHit=0,bombsLeft=6,bombCd=0,catDelay=0,catActive=false,arrestBrake=false,paused=false,callsign='Hornet Alpha',curScene=null,tutStep=-1,scTimer=0;
+const cfg={invPitch:false,invThr:false,thrAxis:3,yawAxis:2};
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;if(/^(Space|Arrow)/.test(e.code))e.preventDefault();
+ if(e.code=='Escape'){if(state=='play')togglePause();return}
+ if(e.code=='KeyI')cfg.invPitch=!cfg.invPitch;if(e.code=='KeyU')cfg.invThr=!cfg.invThr;
+ const n=(getGP()||{axes:[0,0,0,0]}).axes.length;if(e.code=='KeyT')cfg.thrAxis=(cfg.thrAxis+1)%n;if(e.code=='KeyY')cfg.yawAxis=(cfg.yawAxis+1)%n});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ov.width=innerWidth;ov.height=innerHeight});
+const ov=$('ov'),ctx=ov.getContext('2d');ov.width=innerWidth;ov.height=innerHeight;
+let gpErr='';
+function getGP(){try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){gpErr=String(e.message||e)}return null}
+const dz=v=>Math.abs(v)<.08?0:(v-Math.sign(v)*.08)/.92,K=(a,b)=>(keys[a]||keys[b]?1:0);
+function readInput(dt){const g=getGP();let r=0,p=0,y=0,fire=false;
+ if(g){const a=i=>dz(g.axes[i]||0);r=a(0);p=a(1)*(cfg.invPitch?-1:1);y=a(cfg.yawAxis);fire=!!(g.buttons[0]&&g.buttons[0].pressed);
+  if(g.mapping=='standard'){y=a(2);fire=fire||!!(g.buttons[5]&&g.buttons[5].pressed);throttle+=((g.buttons[7]?g.buttons[7].value:0)-(g.buttons[6]?g.buttons[6].value:0))*dt*.6}
+  else if(g.axes.length>cfg.thrAxis){let t=(1-g.axes[cfg.thrAxis])/2;throttle=cfg.invThr?1-t:t}}
+ {const ty=calAxis(cal.thr);if(ty!==null)throttle=ty;if(cal.yaw){const gy=allGP().find(x=>x.id==cal.yaw.id);if(gy&&gy.axes[cal.yaw.ax]!==undefined)y=dz(gy.axes[cal.yaw.ax])}}r+=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');p+=(K('ArrowDown','KeyS')-K('ArrowUp','KeyW'))*(cfg.invPitch?-1:1);y+=K('KeyE','KeyE')-K('KeyQ','KeyQ');
+ throttle+=(K('ShiftLeft','ShiftRight')-K('ControlLeft','ControlRight'))*dt*.5;throttle=Math.max(0,Math.min(1,throttle));
+ return{r:Math.max(-1,Math.min(1,r)),p:Math.max(-1,Math.min(1,p)),y:Math.max(-1,Math.min(1,y)),fire:fire||!!keys.Space}}
+const ab=new V(),ap=new V();
+function segD2(a,b,p){ab.subVectors(b,a);ap.subVectors(p,a);const t=Math.max(0,Math.min(1,ap.dot(ab)/(ab.lengthSq()||1)));return ap.sub(ab.multiplyScalar(t)).lengthSq()}
+function shoot(pos,vel,mine){const m=new THREE.Mesh(bG,mine?bP:bE);m.position.copy(pos);m.lookAt(pos.clone().add(vel));scene.add(m);bul.push({m,v:vel,life:mine?1.5:4,mine,prev:pos.clone()})}
+function explode(p,n=14){for(let i=0;i<n;i++){const m=new THREE.Mesh(fxG,fxM),s=rnd(1.5,4);m.position.copy(p);scene.add(m);fx.push({m,s,life:rnd(.5,1.1),v:new V(rnd(-1,1),rnd(-.5,1),rnd(-1,1)).multiplyScalar(rnd(20,70))})}}
+function spawnEnemy(){const a=rnd(0,6.28),d=rnd(900,1500),t=pickType(),m=makePlane(TYPES[t].c);if(t=='bomber')m.scale.setScalar(1.8);m.position.set(me.position.x+Math.cos(a)*d,Math.max(150,me.position.y+rnd(-150,250)),me.position.z+Math.sin(a)*d);scene.add(m);en.push({m,dir:new V(rnd(-1,1),0,rnd(-1,1)).normalize(),t,mhp:TYPES[t].hp+(lvl()>>1),hp:TYPES[t].hp+(lvl()>>1),cd:rnd(1.5,3.5),mc:rnd(8,14),ph:rnd(0,6),tac:{mode:'atk',t:rnd(1,3),ph:0,ax:1}})}
+function kill(e,msl){const T=TYPES[e.t],d=e.m.position.distanceTo(me.position);explode(e.m.position,e.t=='bomber'?32:14);scene.remove(e.m);en.splice(en.indexOf(e),1);score+=T.sc;kills++;pk++;ammo=Math.min(6,ammo+1);if(kills%2==0)flN=Math.min(8,flN+1);say(T.n+' ABGESCHOSSEN +'+T.sc,1.6,T.k);radio(pk>=GOAL?callsign+', Kampfauftrag erfuellt!':'Bravo Zulu! Noch '+(GOAL-pk)+' Kontakte.');if(hlCd<=0&&(msl||d<150||e.t!='jaeger')){slowT=2;hlCam=true;hlPos.copy(e.m.position);hlCd=8;say('* HIGHLIGHT * '+T.n,2.2)}}
+function crash(m){explode(me.position,30);endMsg=m||'Bruchlandung!';hp=0}
+function start(){callsign=($('cs-input')?.value||'').trim()||'Hornet Alpha';scTimer=(curScene&&curScene.timer)||0;[...bul,...fx].forEach(o=>scene.remove(o.m));en.forEach(e=>scene.remove(e.m));bul=[];fx=[];en=[];
+ bombs.forEach(b=>scene.remove(b.m));bombs=[];targetObjs.forEach(t=>{if(t.r)scene.remove(t.r);if(t.b2)scene.remove(t.b2)});targetObjs=[];targetsHit=0;bombsLeft=6;
+ const isC=curScene&&curScene.carrier,isB=curScene&&curScene.bombing;
+ me.position.set(0,isC?11:2.2,isC?-2360:330);me.quaternion.identity();me.visible=true;hp=100;score=0;kills=0;throttle=0;speed=0;spawnT=0;phase=0;pk=0;flN=6;grounded=true;slowT=0;hlCd=0;endMsg='Abgeschossen!';em.forEach(o=>scene.remove(o.m));fl.forEach(o=>scene.remove(o.m));em=[];fl=[];
+ if(isB){numTargets=4;[[200,-500],[-300,-650],[100,-800],[-150,-600]].forEach(([x,z])=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(30,30,.5,16),new THREE.MeshBasicMaterial({color:0xdd1010,side:THREE.DoubleSide}));r.position.set(x,.6,z);scene.add(r);const b2=new THREE.Mesh(new THREE.BoxGeometry(14,8,14),mat(0x556644));b2.position.set(x,4,z);scene.add(b2);const cr1=new THREE.Mesh(new THREE.BoxGeometry(62,.3,3),new THREE.MeshBasicMaterial({color:0xff3030}));cr1.position.set(x,.5,z);scene.add(cr1);const cr2=new THREE.Mesh(new THREE.BoxGeometry(3,.3,62),new THREE.MeshBasicMaterial({color:0xff3030}));cr2.position.set(x,.5,z);scene.add(cr2);targetObjs.push({x,z,r,b2,hit:false});})}say('PHASE 1: START – Gas voll, ab 235 km/h ziehen',4);setTimeout(()=>{if(state=='play')radio(isC?'Traeger Alpha an '+callsign+': Katapultstart freigegeben. Viel Erfolg!':'Raptor Tower an '+callsign+': Startfreigabe erteilt. Wind 270 Grad, fuenf Knoten. Piste frei.')},700);heat=0;jam=false;ammo=4;mslCd=0;lockT=0;lockTgt=null;ms.forEach(o=>scene.remove(o.m));ms=[];
+ state='play';$('menu').style.display='none';$('tut').style.display='none'}
+function update(dt){rdCd=Math.max(0,rdCd-dt);const inp=readInput(dt);
+ const gr=grounded;me.rotateX(gr&&speed<65?0:inp.p*1.3*dt);me.rotateZ(gr?0:-inp.r*2.6*dt);me.rotateY(-(inp.y*.7+(gr?inp.r*.5:0))*dt);me.quaternion.normalize();if(gr&&speed<65){const f2=new V(0,0,-1).applyQuaternion(me.quaternion);me.quaternion.setFromEuler(new THREE.Euler(0,Math.atan2(-f2.x,-f2.z),0))}
+ if(grounded)speed=Math.max(0,speed+(throttle*120>speed?10:-14)*dt);else speed+=(30+throttle*120-speed)*Math.min(1,dt*1.5);
+ const fwd=new V(0,0,-1).applyQuaternion(me.quaternion);me.position.addScaledVector(fwd,speed*dt);
+ if(speed<50&&!grounded)me.position.y-=(50-speed)*.6*dt;if(me.position.y>3000)me.position.y=3000;me.updateMatrixWorld();
+ fireCd-=dt;heat=Math.max(0,heat-dt*.22);if(heat>=1)jam=true;if(jam&&heat<.45)jam=false;if(inp.fire&&fireCd<=0&&!jam){fireCd=.09;heat+=.05;[-1.8,1.8].forEach(x=>shoot(me.localToWorld(new V(x,0,-4)),fwd.clone().multiplyScalar(speed+450),true))}
+ const P=me.position;ground.position.set(P.x,0,P.z);grid.position.set(Math.round(P.x/100)*100,.3,Math.round(P.z/100)*100);
+
+ const isCarrier=curScene&&curScene.carrier;const gy=isCarrier?10:0;const prevGnd=grounded;
+ const onRw=isCarrier?(Math.abs(P.x)<24&&P.z>-2660&&P.z<-2340):(Math.abs(P.x)<44&&P.z<360&&P.z>-1160);
+ // ---- KATAPULT ----
+ catDelay=Math.max(0,catDelay-dt);
+ if(isCarrier&&grounded&&!catActive&&speed<8&&throttle>.78&&catDelay<=0)catDelay=.4;
+ if(catDelay>0&&catDelay<.08&&speed<8&&throttle>.78){catActive=true;catDelay=0;say('KATAPULT – FEUER!',2,'#ffd36a');radio('Traeger Alpha: '+callsign+' – Katapult feuert, Abflug frei!');}
+ if(catActive){speed+=230*dt;if(speed>90||(speed>15&&!onRw)){catActive=false;catDelay=90}}
+ catDelay=catDelay>50&&grounded&&speed<4?0:catDelay;
+ // ---- FANGSEIL ----
+ if(isCarrier&&grounded&&!catActive){
+  if(arrestBrake){speed=Math.max(0,speed-190*dt);shake=Math.max(shake,.5);if(speed<=1){arrestBrake=false;speed=0;if(phase==2){score+=500+Math.round(hp)*5;endMsg='FANGSEIL! Perfekte Traeger-Landung, '+callsign+'!';hp=0}}}
+  if(!arrestBrake&&speed>12&&P.z<-2650){say('BOLTER! Wieder ansetzen!',3,'#ff5a5a');grounded=false;speed=Math.max(speed,45);}
+ }
+ // ---- AUFSETZEN ----
+ if(P.y<gy+4&&!grounded){
+  const rt=new V(1,0,0).applyQuaternion(me.quaternion),upv=new V(0,1,0).applyQuaternion(me.quaternion),roll=Math.atan2(rt.y,upv.y),curVy=fwd.y*speed;
+  if(isCarrier&&onRw&&P.y<gy+3.5){P.y=Math.max(gy+2.2,P.y);
+   if(speed>120||curVy<-30||Math.abs(roll)>.70)crash('Aufprall! Traeger verfehlt!');
+   else if(speed>95||Math.abs(roll)>.55){hp=Math.max(1,hp-18);shake=1.5;say('STARKE BERUEHRUNG!',2,'#ffd36a')}
+  }else if(!isCarrier&&onRw&&P.y<3.5){P.y=Math.max(2.2,P.y);const cb_spd=speed>130,cb_vy=curVy<-28,cb_roll=Math.abs(roll)>.78;
+   if(cb_spd||cb_vy||cb_roll)crash('Bruchlandung!');
+   else if(speed>88||curVy<-18||Math.abs(roll)>.52){hp=Math.max(1,hp-18);shake=1.5;say('HARTE LANDUNG! Rumpf '+Math.max(0,Math.round(hp))+'%',2.5,'#ff5a5a')}
+   else if(phase==2){score+=500+Math.round(hp)*5;endMsg='Landung geschafft! Willkommen zurueck, '+callsign+'!';hp=0}
+  }else if(!onRw&&P.y<gy+1.8)crash('Absturz!')}
+ grounded=P.y<=(gy+2.5)&&onRw;
+ if(isCarrier&&!prevGnd&&grounded&&speed>20&&!arrestBrake&&!catActive){arrestBrake=true;shake=2.5;say('FANGSEIL GEFASST!',3,'#20ff80');radio('Traeger Alpha: '+callsign+' Fangseil – willkommen zurueck!');}
+ for(const c of cones){const dx=c.x-P.x,dz2=c.z-P.z;if(dx>6000)c.x-=12000;else if(dx<-6000)c.x+=12000;if(dz2>6000)c.z-=12000;else if(dz2<-6000)c.z+=12000;c.m.position.x=c.x;c.m.position.z=c.z;
+  const nr=Math.hypot(c.x,c.z+400)<1500;c.m.visible=!nr;if(!nr&&P.y<c.h&&Math.hypot(c.x-P.x,c.z-P.z)<c.r*(1-P.y/c.h)+2)crash('Absturz im Gebirge!')}
+ bombCd=Math.max(0,bombCd-dt);
+ if((keys.KeyB||allGP().some(g=>g.buttons[4]&&g.buttons[4].pressed))&&bombCd<=0&&curScene&&curScene.bombing&&bombsLeft>0){bombCd=.4;bombsLeft--;const bm=new THREE.Mesh(new THREE.BoxGeometry(1,1,3),new THREE.MeshBasicMaterial({color:0x887700}));bm.position.copy(me.localToWorld(new V(0,-1.5,-4)));scene.add(bm);bombs.push({m:bm,v:fwd.clone().multiplyScalar(speed*.5).add(new V(0,-4,0)),life:12});say('BOMBE ABGEWORFEN! Noch '+bombsLeft+' übrig',1.6,'#ffd36a');shake=.3}
+ for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.v.y-=24*dt;b.m.position.addScaledVector(b.v,dt);b.life-=dt;let dead=b.life<=0;
+  if(b.m.position.y<=.8){dead=true;explode(b.m.position,16);for(const tgt of targetObjs){if(!tgt.hit&&Math.hypot(b.m.position.x-tgt.x,b.m.position.z-tgt.z)<50){tgt.hit=true;targetsHit++;[tgt.r,tgt.b2].forEach(m=>{if(m)scene.remove(m)});explode(new V(tgt.x,1,tgt.z),28);score+=300;say('ZIEL GETROFFEN! '+targetsHit+'/'+numTargets,2,'#ffd36a');radio('Raptor Tower: Ziel '+targetsHit+' neutralisiert!');break}}}
+  if(dead){scene.remove(b.m);bombs.splice(i,1)}}
+ phases(dt,fwd);lockMissiles(dt,fwd);spawnT-=dt;if(phase==1&&en.length<maxEn()&&spawnT<=0&&tutStep<0){spawnEnemy();spawnT=4}
+ for(const e of en.slice())aiTick(e,dt,P,fwd);
+ for(let i=bul.length-1;i>=0;i--){const b=bul[i];b.prev.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;let dead=b.life<=0||b.m.position.y<0;
+  if(b.mine){for(const e of en){if(segD2(b.prev,b.m.position,e.m.position)<100){e.hp--;dead=true;explode(b.m.position,2);if(e.hp<=0)kill(e);break}}}
+  else if(segD2(b.prev,b.m.position,P)<81){hp-=8;dead=true;shake=.6;if(hp<65&&hp>0&&Math.random()<.4)radio('TREFFER! Rumpf '+Math.max(0,Math.round(hp))+'%!',true)}
+  if(dead){scene.remove(b.m);bul.splice(i,1)}}
+ if(hp<=0&&state=='play'){if(P.y>=3)explode(P,30);me.visible=false;state='over';overT=0;
+  const won=endMsg.includes('Landung')||endMsg.includes('rfuellt');
+  $('mtxt').innerHTML='<b style="font-size:20px">'+(tutStep>=0?(won?'Tutorial abgeschlossen!':'Tutorial: '+endMsg):endMsg)+'</b><br>Punkte: '+score+' &middot; Abschuesse: '+kills+(curScene&&curScene.timer>0?'<br>Verbleibende Zeit: '+Math.max(0,Math.ceil(scTimer))+'s':'');
+  $('tut').style.display='none';
+  if(tutStep>=0&&won){setTimeout(()=>gotoMain(),3500)}
+  else{showScr('scr-over');$('menu').style.display='flex'}}
+ return fwd}
+function render(dt,fwd){
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;f.m.position.addScaledVector(f.v,dt);f.m.scale.setScalar(Math.max(.01,f.s*f.life));if(f.life<=0){scene.remove(f.m);fx.splice(i,1)}}
+ const hl=slowT>0&&hlCam&&state=='play',cockpit=state=='play'&&!ext&&!hl;me.visible=!cockpit&&state!='over';$('cock').style.display=cockpit?'block':'none';const tgt=me.localToWorld(new V(0,4,18)),up=new V(0,1,0).applyQuaternion(me.quaternion);
+ if(hl){const rt=new V(1,0,0).applyQuaternion(me.quaternion);tgt.copy(me.position).addScaledVector(rt,35).addScaledVector(up,10).addScaledVector(fwd,-30);cam.position.copy(tgt)}if(!cockpit){cam.position.lerp(tgt,1-Math.exp(-7*dt));cam.up.lerp(up,1-Math.exp(-4*dt)).normalize()}
+ shake=Math.max(0,shake-dt*2);
+ if(cockpit){cam.position.copy(me.localToWorld(new V(0,1.1,-1.2)));cam.quaternion.copy(me.quaternion)}else cam.lookAt(hl?hlPos.clone().lerp(me.position,.3):me.localToWorld(new V(0,1,-40)));cam.position.add(new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shake*(cockpit?.5:1.5)));renderer.render(scene,cam)}
+function hud(){const W=ov.width,H=ov.height;ctx.clearRect(0,0,W,H);if(state!='play')return;
+ try{
+ const MP=me.position;
+ ctx.strokeStyle='#ff6060';ctx.fillStyle='#ff6060';ctx.lineWidth=2;ctx.font='11px monospace';let near=1e9;
+ for(const e of en){const d=e.m.position.distanceTo(MP);near=Math.min(near,d);const v=e.m.position.clone().project(cam);
+  if(v.z<1){const x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H;const aimed=d<700&&e.dir.dot(MP.clone().sub(e.m.position).normalize())>.88;ctx.strokeStyle=ctx.fillStyle=aimed?'#ff3030':TYPES[e.t].k;ctx.strokeRect(x-12,y-12,24,24);const tl={sci:'SCHERE',roll:'FASSROLLE',imm:'IMMELMANN',clmb:'STEIGT',atk:''}[e.tac&&e.tac.mode]||'';ctx.fillText(TYPES[e.t].n+' '+Math.round(d)+'m'+(tl?' '+tl:''),x+16,y+4);if(aimed){ctx.fillStyle='#ff3030';ctx.fillText('! ZIELT AUF MICH',x+16,y+16)}ctx.fillRect(x-12,y+(aimed?26:20),24*Math.max(0,e.hp)/e.mhp,3)}}
+ drawGuide(W,H);drawRadar(W,H);drawLock(W,H);drawAI(W,H);const alt=Math.round(MP.y);
+ $('tl').textContent='PUNKTE  '+score+'\nABSCHUESSE '+kills+(curScene&&curScene.name?'\n'+curScene.name:'')+(curScene&&curScene.timer>0?'\nZEIT    '+Math.max(0,Math.ceil(scTimer))+'s':'')+(catActive?'\nKATAPULT LOS!':arrestBrake?'\nFANGSEIL-BREMSE':'');
+ $('tr').innerHTML='RUMPF '+Math.max(0,Math.round(hp))+'%\n'+'&#9608;'.repeat(Math.max(0,Math.round(hp/10)))+'&#9617;'.repeat(10-Math.max(0,Math.round(hp/10)))+'\nNaechster Gegner: '+(near<1e8?Math.round(near)+' m':'&#8211;');
+ $('bl').innerHTML='SCHUB  '+'&#9646;'.repeat(Math.round(throttle*10))+'&#9647;'.repeat(10-Math.round(throttle*10))+' '+Math.round(throttle*100)+'%\nTEMPO  '+Math.round(speed*3.6)+' km/h\nHOEHE   '+alt+' m'+(alt<150?'  <span style="color:var(--warn)">ZU TIEF!</span>':'');
+ }catch(e){console.error('HUD:',e)}}
+const lvl=()=>1+Math.floor(kills/3),maxEn=()=>Math.min(4,1+(lvl()>>1)),NL='\n';
+function allGP(){try{return[...navigator.getGamepads()].filter(g=>g&&g.connected)}catch(e){return[]}}
+function calAxis(c){if(!c)return null;const g=allGP().find(x=>x.id==c.id),v=g?g.axes[c.ax]:undefined;if(v===undefined)return null;return Math.max(0,Math.min(1,(v-c.v0)/(c.end-c.v0)))}
+try{Object.assign(cal,JSON.parse(localStorage.getItem('fsCal')||'{}'))}catch(e){}
+addEventListener('keydown',e=>{if(e.code=='KeyG'||e.code=='KeyH')calMode={name:e.code=='KeyG'?'Gas':'Seitenruder',key:e.code=='KeyG'?'thr':'yaw',base:allGP().map(g=>[...g.axes]),t:performance.now()};if(e.code=='KeyC')ext=!ext});
+function calStep(){if(!calMode)return;if(performance.now()-calMode.t>8000){calMode=null;return}const L=allGP();
+ for(let k=0;k<L.length&&calMode;k++)for(let i=0;i<L[k].axes.length&&calMode;i++){const v=L[k].axes[i],v0=(calMode.base[k]||[])[i];
+  if(v0!==undefined&&Math.abs(v-v0)>.5){const end=Math.abs(v0)>.5?-Math.sign(v0):Math.sign(v-v0);cal[calMode.key]={id:L[k].id,ax:i,v0,end};try{localStorage.setItem('fsCal',JSON.stringify(cal))}catch(e){}calMode=null}}}
+function drawAI(W,H){if(ext)return;const R=H*.055,cx=W/2,cy=H*.93,f=new V(0,0,-1).applyQuaternion(me.quaternion),rt=new V(1,0,0).applyQuaternion(me.quaternion),up=new V(0,1,0).applyQuaternion(me.quaternion);
+ const pitch=Math.asin(Math.max(-1,Math.min(1,f.y))),roll=Math.atan2(rt.y,up.y),oy=pitch*R*2;
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();ctx.translate(cx,cy);ctx.rotate(roll);
+ ctx.fillStyle='#4a8fd8';ctx.fillRect(-R*2,-R*3+oy,R*4,R*3);ctx.fillStyle='#6b4a2a';ctx.fillRect(-R*2,oy,R*4,R*3);ctx.fillStyle='#fff';ctx.fillRect(-R*2,oy-1,R*4,2);ctx.restore();
+ ctx.strokeStyle='#c8ffd8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-R*.6,cy);ctx.lineTo(cx-R*.2,cy);ctx.moveTo(cx+R*.2,cy);ctx.lineTo(cx+R*.6,cy);ctx.stroke();
+ const bw=H*.18,bx=cx-R*1.6-bw;ctx.strokeRect(bx,cy-5,bw,10);ctx.fillStyle=jam||heat>.8?'#ff5a5a':'#ffd36a';ctx.fillRect(bx,cy-5,bw*Math.min(1,heat),10);
+ ctx.fillStyle='#c8ffd8';ctx.font='11px monospace';ctx.fillText(jam?'UEBERHITZT':'KANONE',bx,cy-10);ctx.fillText('STUFE '+lvl(),cx-25,H*.06)}
+const msG=new THREE.BoxGeometry(.6,.6,4),msM=new THREE.MeshBasicMaterial({color:0xffffff});
+addEventListener('keydown',e=>{const d=/^(NumpadAdd|Equal|BracketRight)$/.test(e.code)?5:/^(NumpadSubtract|Minus|Slash)$/.test(e.code)?-5:0;if(d){cam.fov=Math.max(60,Math.min(110,cam.fov+d));cam.updateProjectionMatrix()}});
+function angTo(e,fwd){const rel=e.m.position.clone().sub(me.position),d=rel.length();return[Math.acos(Math.max(-1,Math.min(1,fwd.dot(rel)/d))),d]}
+function lockMissiles(dt,fwd){
+ if(lockTgt&&en.includes(lockTgt)){const[ang,d]=angTo(lockTgt,fwd);if(lockT>=1.2){if(ang>.7||d>3000){lockTgt=null;lockT=0}}else if(ang>.3||d>2500){lockTgt=null;lockT=0}else lockT+=dt}else{lockTgt=null;lockT=0}
+ if(!lockTgt){let best=.3;for(const e of en){const[ang,d]=angTo(e,fwd);if(d<2500&&ang<best){best=ang;lockTgt=e;lockT=0}}}
+ mslCd-=dt;const want=keys.KeyM||keys.Enter||allGP().some(g=>g.buttons[1]&&g.buttons[1].pressed);
+ if(want&&mslCd<=0&&ammo>0&&lockTgt&&lockT>=1.2){ammo--;mslCd=1.2;const m=new THREE.Mesh(msG,msM);m.position.copy(me.localToWorld(new V(0,-1.5,-3)));scene.add(m);ms.push({m,dir:fwd.clone(),tgt:lockTgt,life:7,tr:0});lockTgt=null;lockT=0}
+ for(let i=ms.length-1;i>=0;i--){const o=ms[i],mp=o.m.position;o.life-=dt;let dead=o.life<=0||mp.y<0;
+  if(en.includes(o.tgt)){const to=o.tgt.m.position.clone().sub(mp),d=to.length();o.dir.lerp(to.divideScalar(d),Math.min(1,2.4*dt)).normalize();
+   if(d<16){o.tgt.hp-=5;explode(mp,8);dead=true;if(o.tgt.hp<=0)kill(o.tgt,true)}}
+  mp.addScaledVector(o.dir,330*dt);o.m.lookAt(mp.clone().add(o.dir));
+  o.tr-=dt;if(o.tr<=0){o.tr=.03;const f=new THREE.Mesh(fxG,fxM);f.position.copy(mp);scene.add(f);fx.push({m:f,s:1.3,life:.5,v:new V()})}
+  if(dead){if(mp.y<0)explode(mp,6);scene.remove(o.m);ms.splice(i,1)}}}
+function drawLock(W,H){if(!lockTgt||state!='play')return;const v=lockTgt.m.position.clone().project(cam);if(v.z>=1)return;
+ const x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H,ok=lockT>=1.2,s=ok?30:38-Math.min(1,lockT/1.2)*8;
+ ctx.strokeStyle=ok?'#ff3030':'#ffd36a';ctx.lineWidth=ok?3:2;ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();ctx.stroke();
+ ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 13px monospace';ctx.fillText(ok?'ZIEL ERFASST':'ERFASSE '+Math.round(lockT/1.2*100)+'%',x-45,y+s+16)}
+function drawRadar(W,H){if(state!='play')return;const Rr=H*.075,cx=W/2+H*.055*5.8,cy=H*.9,RANGE=3000,q=me.quaternion.clone().invert();
+ ctx.save();ctx.fillStyle='rgba(0,25,10,.85)';ctx.beginPath();ctx.arc(cx,cy,Rr,0,6.283);ctx.fill();
+ ctx.strokeStyle='#2fa05a';ctx.lineWidth=1;[1,.66,.33].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,Rr*k,0,6.283);ctx.stroke()});
+ ctx.beginPath();ctx.moveTo(cx,cy-Rr);ctx.lineTo(cx,cy+Rr);ctx.moveTo(cx-Rr,cy);ctx.lineTo(cx+Rr,cy);ctx.stroke();
+ const a=performance.now()/900%6.283;ctx.strokeStyle='rgba(120,255,160,.6)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(a)*Rr,cy-Math.cos(a)*Rr);ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(.3)*Rr,cy-Math.cos(.3)*Rr);ctx.moveTo(cx,cy);ctx.lineTo(cx-Math.sin(.3)*Rr,cy-Math.cos(.3)*Rr);ctx.stroke();
+ for(const e of en){const l=e.m.position.clone().sub(me.position).applyQuaternion(q);let rx=l.x/RANGE*Rr,ry=l.z/RANGE*Rr;const m=Math.hypot(rx,ry);if(m>Rr*.95){rx*=Rr*.95/m;ry*=Rr*.95/m}
+  const hi=l.y>60,lo=l.y<-60,X=cx+rx,Y=cy+ry;ctx.fillStyle=e===lockTgt?(lockT>=1.2?'#ff3030':'#ffd36a'):TYPES[e.t].k;ctx.beginPath();
+  if(hi){ctx.moveTo(X,Y-5);ctx.lineTo(X+4,Y+3);ctx.lineTo(X-4,Y+3)}else if(lo){ctx.moveTo(X,Y+5);ctx.lineTo(X+4,Y-3);ctx.lineTo(X-4,Y-3)}else ctx.arc(X,Y,3.5,0,6.283);ctx.fill()}
+ for(const o of em){const l=o.m.position.clone().sub(me.position).applyQuaternion(q);let rx=l.x/RANGE*Rr,ry=l.z/RANGE*Rr;const m=Math.hypot(rx,ry);if(m>Rr*.95){rx*=Rr*.95/m;ry*=Rr*.95/m}ctx.fillStyle='#ff9020';ctx.fillRect(cx+rx-3,cy+ry-3,6,6)}
+ {const l=new V(0,0,-400).sub(me.position).applyQuaternion(q);let rx=l.x/RANGE*Rr,ry=l.z/RANGE*Rr;const m=Math.hypot(rx,ry);if(m>Rr*.95){rx*=Rr*.95/m;ry*=Rr*.95/m}ctx.fillStyle='#40ff80';ctx.fillRect(cx+rx-4,cy+ry-1.5,8,3)}
+ ctx.fillStyle='#2f7';ctx.beginPath();ctx.moveTo(cx,cy-5);ctx.lineTo(cx+4,cy+4);ctx.lineTo(cx-4,cy+4);ctx.fill();
+ ctx.strokeStyle='#c8ffd8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,Rr,0,6.283);ctx.stroke();
+ ctx.fillStyle='#c8ffd8';ctx.font='11px monospace';ctx.fillText('RADAR 3km  RAKETEN '+ammo+' FLARES '+flN+(mslCd>0?' (laedt)':''),cx-Rr,cy-Rr-6);
+ if(curScene&&curScene.carrier){const l=new V(0,0,-2500).sub(me.position).applyQuaternion(q);let rx=l.x/RANGE*Rr,ry=l.z/RANGE*Rr;const m=Math.hypot(rx,ry);if(m>Rr*.95){rx*=Rr*.95/m;ry*=Rr*.95/m}ctx.fillStyle='#20ff80';ctx.fillRect(cx+rx-8,cy+ry-2,16,4)}
+ if(curScene&&curScene.bombing){for(const tgt of targetObjs){if(tgt.hit)continue;const l=new V(tgt.x,0,tgt.z).sub(me.position).applyQuaternion(q);let rx=l.x/RANGE*Rr,ry=l.z/RANGE*Rr;const m=Math.hypot(rx,ry);if(m>Rr*.95){rx*=Rr*.95/m;ry*=Rr*.95/m}ctx.fillStyle='#ff4040';ctx.fillRect(cx+rx-5,cy+ry-5,10,10)}}
+ ctx.restore()}
+let GOAL=8;const TYPES={jaeger:{c:0xd23a3a,hp:4,sp:100,sc:100,n:'JAEGER',k:'#ff6a6a'},bomber:{c:0xe08a20,hp:9,sp:55,sc:250,n:'BOMBER',k:'#ffa040'},ass:{c:0xe6d020,hp:5,sp:140,sc:200,n:'ASS',k:'#ffe040'}};
+function pickType(){if(curScene&&curScene.id==1)return 'bomber';if(curScene&&curScene.id==3)return 'ass';const r=Math.random(),l=lvl();return l>=3&&r<.3?'ass':l>=2&&r<.55?'bomber':'jaeger'}
+const emM=new THREE.MeshBasicMaterial({color:0xff6030}),flM=new THREE.MeshBasicMaterial({color:0xffffd0}),stripeG=new THREE.PlaneGeometry(2,26),stripeM=new THREE.MeshBasicMaterial({color:0xdddddd});
+const rw=new THREE.Mesh(new THREE.PlaneGeometry(60,1500),new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:1}));rw.rotation.x=-Math.PI/2;rw.position.set(0,.6,-400);scene.add(rw);
+for(let z=330;z>-1150;z-=60){const s=new THREE.Mesh(stripeG,stripeM);s.rotation.x=-Math.PI/2;s.position.set(0,.7,z);scene.add(s)}
+// Carrier (shown only for Op. Neptun)
+const carrier=new THREE.Group();
+(()=>{
+ const hm=mat(0x3a4a5a),dm=mat(0x4a5a6a);
+ [[42,10,320,0,4,0,hm],[46,1,330,0,9.5,0,dm],[10,26,36,18,22,-60,hm],[2,22,2,18,36,-60,mat(0x667788)]].forEach(([w,h,d,x,y,z,mm])=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm);mesh.position.set(x,y,z);carrier.add(mesh)});
+ const yl=new THREE.Mesh(new THREE.PlaneGeometry(.8,310),new THREE.MeshBasicMaterial({color:0xffff00}));yl.rotation.x=-Math.PI/2;yl.position.set(0,10.1,0);carrier.add(yl);
+ const wl=new THREE.Mesh(new THREE.PlaneGeometry(42,.8),new THREE.MeshBasicMaterial({color:0xffffff}));wl.rotation.x=-Math.PI/2;wl.position.set(0,10.1,-155);carrier.add(wl);
+})();
+carrier.position.set(0,0,-2500);carrier.visible=false;scene.add(carrier);
+const ban=document.createElement('div');ban.style.cssText='position:fixed;left:0;right:0;top:14%;text-align:center;font:bold 26px ui-monospace,Menlo,Consolas,monospace;color:#ffe36a;text-shadow:0 0 10px #000;pointer-events:none;z-index:5;padding:0 12px';document.body.appendChild(ban);let bt=0;
+function say(t,s,c){clearTimeout(bt);ban.textContent=t;ban.style.color=c||'#ffe36a';bt=setTimeout(()=>ban.textContent='',(s||2.5)*1000)}
+function phases(dt,fwd){const P=me.position;
+ if(phase==2)radioLand(dt,P);if(curScene&&curScene.timer>0&&phase==1){scTimer-=dt;if(scTimer<=0){endMsg='Zeit abgelaufen! Mission fehlgeschlagen.';hp=0}}
+ if(tutStep>=0)tutUpdate();
+ if((keys.KeyV||allGP().some(g=>g.buttons[4]&&g.buttons[4].pressed))&&hlCd<=0){slowT=2.5;hlCam=false;hlCd=10;say('ZEITLUPE',1.5,'#8fd0ff')}
+ if((keys.KeyF||allGP().some(g=>(g.buttons[2]&&g.buttons[2].pressed)||(g.buttons[3]&&g.buttons[3].pressed)))&&flCd<=0&&flN>0){flN--;flCd=.4;for(let k=0;k<2;k++){const m=new THREE.Mesh(fxG,flM);m.scale.setScalar(1.6);m.position.copy(me.localToWorld(new V(k?3:-3,-1,4)));scene.add(m);fl.push({m,life:4,v:fwd.clone().multiplyScalar(speed*.5).add(new V(rnd(-20,20),-10,rnd(-20,20)))})}}
+ for(let i=fl.length-1;i>=0;i--){const f=fl[i];f.life-=dt;f.v.y-=8*dt;f.m.position.addScaledVector(f.v,dt);if(f.life<=0){scene.remove(f.m);fl.splice(i,1)}}
+ for(let i=em.length-1;i>=0;i--){const o=em[i],mp=o.m.position;o.life-=dt;let dead=o.life<=0||mp.y<0,tp=P;
+  for(const f of fl)if(f.m.position.distanceTo(mp)<800){tp=f.m.position;break}
+  const to=tp.clone().sub(mp),d=to.length();o.dir.lerp(to.divideScalar(d),Math.min(1,1.5*dt)).normalize();mp.addScaledVector(o.dir,240*dt);o.m.lookAt(mp.clone().add(o.dir));
+  if(d<18){explode(mp,10);dead=true;if(tp===P){hp-=25;shake=1;say('TREFFER! Rumpf '+Math.max(0,Math.round(hp))+'%',1.5,'#ff5a5a')}}
+  if(Math.random()<dt*30){const f=new THREE.Mesh(fxG,fxM);f.position.copy(mp);scene.add(f);fx.push({m:f,s:1.1,life:.4,v:new V()})}
+  if(dead){scene.remove(o.m);em.splice(i,1)}}
+ vyv=fwd.y*speed-(speed<50&&!grounded?(50-speed)*.6:0);
+ if(phase==0&&P.y>200){phase=1;spawnT=4;say('PHASE 2: LUFTKAMPF – '+GOAL+' Abschuesse',4);setTimeout(()=>{if(state=='play'&&phase==1)radio('Raptor Tower: '+callsign+' abgehoben! Feindliche Kontakte erkannt – Feuer frei!')},1000)}
+ const goalReached=curScene&&curScene.bombing?targetsHit>=numTargets:pk>=GOAL;if(phase==1&&goalReached){phase=2;en.forEach(e=>scene.remove(e.m));en=[];[...bul,...em].forEach(o=>scene.remove(o.m));bul=[];em=[];say('PHASE 3: LANDUNG – zurueck zur Piste, Gas raus!',4.5);setTimeout(()=>{if(state=='play'&&phase==2)radio('Raptor Tower: Kampfauftrag erfuellt! Landeerlaubnis erteilt. Kommen Sie zurueck, '+callsign+'.')},1200)}}
+function drawGuide(W,H){if(state!='play')return;const P=me.position;
+ if(slowT>0){ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,W,H*.08);ctx.fillRect(0,H*.92,W,H*.08)}
+ ctx.font='bold 14px monospace';ctx.fillStyle='#c8ffd8';ctx.textAlign='center';
+ const p1txt=curScene&&curScene.bombing?'ZIELE: '+targetsHit+'/'+numTargets+' | BOMBEN: '+bombsLeft+' | B=Abwerfen'+(curScene.timer>0?'   ZEIT: '+Math.max(0,Math.ceil(scTimer))+'s':''):'Abschuesse '+pk+' / '+GOAL+(curScene&&curScene.timer>0?'   ZEIT: '+Math.max(0,Math.ceil(scTimer))+'s':'');const p3base=curScene&&curScene.carrier?'TRAEGER-ANFLUG   Tempo '+Math.round(speed*3.6)+' km/h  Sinkrate '+Math.max(0,Math.round(-vyv))+' m/s  SCHMAL – Praezision!':'LANDUNG   Tempo '+Math.round(speed*3.6)+' km/h  Sinkrate '+Math.max(0,Math.round(-vyv))+' m/s  Fluegel gerade';ctx.fillText(phase==0?'PHASE 1/3  START   Tempo '+Math.round(speed*3.6)+' / 235 km/h  Hoehe '+Math.round(P.y)+' / 200 m':phase==1?'PHASE 2/3  '+p1txt:'PHASE 3/3  '+p3base,W/2,H*.045);ctx.textAlign='left';
+ // Bomb sight crosshair
+ if(curScene&&curScene.bombing&&phase==1&&bombsLeft>0){
+  const imp=bombImpact();
+  if(imp){const bv=new V(imp.x,0,imp.z).project(cam);
+   if(bv.z<1&&Math.abs(bv.x)<.92&&Math.abs(bv.y)<.92){
+    const bx=(bv.x*.5+.5)*W,by=(-bv.y*.5+.5)*H;
+    ctx.strokeStyle='#ffd36a';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(bx,by,18,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx-26,by);ctx.lineTo(bx+26,by);ctx.moveTo(bx,by-26);ctx.lineTo(bx,by+26);ctx.stroke();
+    ctx.fillStyle='#ffd36a';ctx.font='11px monospace';
+    ctx.fillText('BOMBE ~'+imp.t+'s',bx+22,by+4);
+   }else if(bv.z<1){
+    let dx=bv.x,dy=-bv.y;if(bv.z>=1){dx=-dx;dy=-dy}
+    const mn=Math.max(Math.abs(dx),Math.abs(dy))||1,ax=W/2+dx/mn*(W/2-50),ay=H/2+dy/mn*(H/2-80);
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle='#ffd36a';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-7,7);ctx.lineTo(-7,-7);ctx.fill();ctx.restore();
+   }
+  }
+ }
+ if(phase!=1){
+  const tgtPos=curScene&&curScene.carrier?new V(0,10,-2500):new V(0,3,-400);
+  const dist=curScene&&curScene.carrier?Math.round(Math.hypot(P.x,P.z+2500)):Math.round(Math.hypot(P.x,P.z+400));
+  const lbl=curScene&&curScene.carrier?'TRAEGER':('PISTE');
+  const v2=tgtPos.project(cam);if(v2.z<1){const x=(v2.x*.5+.5)*W,y=(-v2.y*.5+.5)*H;ctx.strokeStyle='#40ff80';ctx.lineWidth=2;ctx.strokeRect(x-14,y-14,28,28);ctx.fillStyle='#40ff80';ctx.fillText(lbl+' '+dist+' m',x+20,y+4)}
+  if(curScene&&curScene.bombing){for(const tgt of targetObjs){if(tgt.hit)continue;const tv=new V(tgt.x,0,tgt.z).project(cam);if(tv.z<1&&Math.abs(tv.x)<.95&&Math.abs(tv.y)<.95){const x=(tv.x*.5+.5)*W,y=(-tv.y*.5+.5)*H;ctx.strokeStyle='#ff4040';ctx.strokeRect(x-14,y-14,28,28);ctx.fillStyle='#ff4040';ctx.fillText('ZIEL '+Math.round(Math.hypot(tgt.x-P.x,tgt.z-P.z))+'m',x+18,y+4)}else if(tv.z<1){let dx=tv.x,dy=-tv.y;if(tv.z>=1){dx=-dx;dy=-dy}const m=Math.max(Math.abs(dx),Math.abs(dy))||1,x=W/2+dx/m*(W/2-40),y=H/2+dy/m*(H/2-70);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle='#ff4040';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,8);ctx.lineTo(-8,-8);ctx.fill();ctx.restore()}}}}
+ for(const e of en){const v=e.m.position.clone().project(cam);if(v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95)continue;let dx=v.x,dy=-v.y;if(v.z>=1){dx=-dx;dy=-dy}const m=Math.max(Math.abs(dx),Math.abs(dy))||1,x=W/2+dx/m*(W/2-40),y=H/2+dy/m*(H/2-70);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle=e===lockTgt?'#ffd36a':TYPES[e.t].k;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,8);ctx.lineTo(-8,-8);ctx.fill();ctx.restore()}}
+let rdDiv,rdHide=0,voiceList=[];
+function initRadio(){rdDiv=document.createElement('div');rdDiv.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%);max-width:640px;width:90%;text-align:center;font:12px ui-monospace,Menlo,monospace;color:#8fd0ff;text-shadow:0 0 6px #001;pointer-events:none;z-index:6;background:rgba(0,18,38,.88);padding:5px 16px;border-radius:6px;border:1px solid rgba(80,180,255,.4);display:none';document.body.appendChild(rdDiv)}
+initRadio();
+function loadV(){try{voiceList=[...speechSynthesis.getVoices()]}catch(e){}}
+loadV();if('speechSynthesis'in window&&speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=loadV;
+function radio(text,urgent){clearTimeout(rdHide);rdDiv.textContent='\uD83D\uDCFB '+text;rdDiv.style.display='block';rdHide=setTimeout(()=>rdDiv.style.display='none',Math.max(2800,text.length*58));if(!('speechSynthesis'in window)||(rdCd>0&&!urgent))return;if(urgent)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';const v=voiceList.find(x=>x.lang&&x.lang.startsWith('de'))||voiceList[0];if(v)u.voice=v;u.rate=1.08;u.pitch=.9;speechSynthesis.speak(u);rdCd=Math.max(3,text.length*.05+1.5)}
+const TACCALL={sci:['Break left! Scherenmanöver!','Scissors – ausweichen!'],roll:['Fassrolle – ausweichen!','Barrel roll!'],imm:['Immelmann – hoch!','Going vertical!'],clmb:['Steige auf Position!','Climbing for altitude!']};
+function radioTac(e){const c=TACCALL[e.tac.mode];if(c)say('Feind: '+c[Math.floor(Math.random()*c.length)],1.8,'#ffaaaa')}
+function radioLand(dt,P){rdLandT-=dt;if(rdLandT>0)return;rdLandT=9;const dist=Math.round(Math.hypot(P.x,P.z+400)),spd=Math.round(speed*3.6),alt=Math.round(P.y),hdg=((Math.round(Math.atan2(-P.x,-P.z-400)*180/Math.PI)+360)%360);if(dist>2000)radio('Raptor Tower: Piste in '+dist+' Metern, Kurs '+hdg+' Grad.');else if(spd>280)radio('Raptor Tower: Tempo zu hoch! Reduzieren auf unter 280!');else if(alt>120&&dist<600)radio('Raptor Tower: Sinkflug einleiten – Höhe '+alt+' Meter.');else if(Math.abs(vyv)>18)radio('Raptor Tower: Sinkrate zu hoch! Ziehen, '+callsign+'!');else radio('Raptor Tower: Anflug nominal. Piste '+dist+' Meter.')}
+function aiTick(e,dt,P,fwd){
+ const dv=P.clone().sub(e.m.position),dist=dv.length(),tn=dv.clone().divideScalar(dist);
+ const myTl=e.dir.clone().negate().dot(tn)>.65&&dist<700;
+ e.ph+=dt;e.tac.t-=dt;
+ if(e.tac.t<=0){
+  if(myTl&&e.t!='bomber'){const r=Math.random(),md=r<.33?'sci':r<.6?'roll':'imm';e.tac={mode:md,t:md=='imm'?3.5:md=='roll'?2.5:4,ph:0,ax:Math.random()>.5?1:-1};radioTac(e)}
+  else if(e.m.position.y<180)e.tac={mode:'clmb',t:5,ph:0,ax:1}
+  else e.tac={mode:'atk',t:2.5+rnd(0,2.5),ph:0,ax:1}
+ }
+ let want=new V();e.tac.ph+=dt;const ph=e.tac.ph,ax=e.tac.ax;
+ const rp=new V(-tn.z,0,tn.x);
+ switch(e.tac.mode){
+  case 'atk':want=dist<200?tn.clone().negate().add(new V(0,.5,0)):tn.clone().add(new V(0,Math.sin(e.ph*.7)*.25,0));break;
+  case 'sci':want=rp.clone().multiplyScalar(ax*(Math.sin(ph*1.4)>0?1:-1)).add(tn.clone().multiplyScalar(.4)).add(new V(0,.3,0));break;
+  case 'roll':want=rp.clone().multiplyScalar(ax).add(tn.clone().multiplyScalar(.5)).add(new V(0,Math.sin(ph*2.5)*.8,0));break;
+  case 'imm':want=ph<1.8?new V(0,-1,0).add(tn.clone().multiplyScalar(.3)):new V(0,2,0).add(tn.clone().negate().multiplyScalar(.6));break;
+  case 'clmb':want=rp.clone().multiplyScalar(ax*.6).add(new V(0,1.5,0)).add(tn.clone().multiplyScalar(.2));break;
+ }
+ if(e.m.position.y<110)want.y+=1.5;
+ const ag=e.t=='bomber'?.28:e.t=='ass'?.75+.04*lvl():.55+.07*lvl();
+ e.dir.lerp(want.normalize(),ag*dt).normalize();
+ e.m.position.addScaledVector(e.dir,(TYPES[e.t].sp+Math.min(60,6*lvl()))*dt);
+ e.m.lookAt(e.m.position.clone().sub(e.dir));
+ e.cd-=dt;if(e.cd<=0&&dist<850&&e.dir.dot(tn)>.9){e.cd=rnd(.4,1.1)/(1+.1*lvl());const aim=P.clone().addScaledVector(fwd,speed*dist/420).sub(e.m.position).normalize().add(new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(Math.max(.012,.07-.008*lvl()))).normalize();shoot(e.m.position.clone(),aim.multiplyScalar(420),false)}
+ e.mc-=dt;if(lvl()>=2&&e.mc<=0&&dist>400&&dist<1800&&e.dir.dot(tn)>.9){e.mc=rnd(10,16);const mm=new THREE.Mesh(msG,emM);mm.position.copy(e.m.position);scene.add(mm);em.push({m:mm,dir:e.dir.clone(),life:9});say('RAKETENALARM – Flares: F',2.2,'#ff5a5a');radio(callsign+': Raketenwarnung! Flares raus!',true)}
+ if(dist<16){hp-=30;shake=1;kill(e)}else if(dist>2800){scene.remove(e.m);en.splice(en.indexOf(e),1)}}
+const SCENES=[
+ {id:0,name:'Op. Alpha',tag:'Standard',desc:'8 Jaeger abschiessen, dann landen.',goal:8,timer:0,dark:false},
+ {id:1,name:'Op. Bravo',tag:'Zeitkritisch',desc:'5 Bomber in 120 s abschiessen, dann landen.',goal:5,timer:120,dark:false},
+ {id:2,name:'Op. Delta',tag:'Nacht',desc:'10 Abschuesse im Dunkeln – nur das Radar hilft.',goal:10,timer:0,dark:true},
+ {id:3,name:'Op. Omega',tag:'Elite',desc:'6 Feind-Asse. Kein Timer, keine Gnade.',goal:6,timer:0,dark:false},
+ {id:4,name:'Op. Neptun',tag:'Flugzeugtraeger',desc:'Start und Landung auf dem Traeger. 5 Feinde abschiessen. Vorsicht – der Traeger ist eng!',goal:5,timer:0,dark:false,carrier:true},
+ {id:5,name:'Op. Blitz',tag:'Bodenziel',desc:'4 Bodenziele mit Bomben vernichten (B-Taste). Jaeger-Verteidigung. 180 Sekunden.',goal:0,timer:180,dark:false,bombing:true},
+];
+const TUT=[
+ {msg:'1/4 · Start: Gas geben (Shift) · Steige auf 300 m Hoehe',done:()=>me.position.y>300},
+ {msg:'2/4 · Abschiessen! · Leertaste=Schiessen · Fadenkreuz auf Ziel richten',done:()=>kills>=1},
+ {msg:'3/4 · Raketenlock: 1,5s auf Ziel halten · M oder Joystick-Taste 2 = Rakete',done:()=>kills>=2},
+ {msg:'4/4 · Landen! · Gas raus · Piste gruen auf Radar · Tempo unter 325 km/h',done:()=>endMsg.includes('Landung')},
+];
+function showScr(id){['scr-home','scr-scenes','scr-over','scr-taktik','scr-admin','scr-classified'].forEach(s=>{const el=$(s);if(el)el.style.display=s==id?'block':'none'})}
+function startScene(sc){try{curScene=sc;GOAL=sc.goal;tutStep=-1;const dk=sc.dark;scene.background.set(dk?0x05080f:0x7fb2e5);scene.fog.color.set(dk?0x05080f:0x7fb2e5);scene.fog.near=dk?60:400;scene.fog.far=dk?700:3600;hemi.intensity=dk?.1:.9;sun.intensity=dk?.05:.8;ground.material.color.set(sc.carrier?0x1a3a6a:0x4b7d3b);grid.visible=!sc.carrier;carrier.visible=!!sc.carrier;start()}catch(e){say('FEHLER: '+e.message,4,'#ff5a5a');console.error('startScene error:',e)}}
+function startTutorial(){curScene={id:-1,name:'Tutorial',goal:2,timer:0,dark:false};GOAL=2;tutStep=0;scene.background.set(0x7fb2e5);scene.fog.color.set(0x7fb2e5);scene.fog.near=400;scene.fog.far=3600;hemi.intensity=.9;sun.intensity=.8;start()}
+function togglePause(){paused=!paused;$('pause').style.display=paused?'flex':'none';if(paused&&'speechSynthesis'in window)speechSynthesis.cancel()}
+function gotoMain(){paused=false;state='menu';[...bul,...ms,...em,...fl].forEach(o=>scene.remove(o.m));bul=[];ms=[];em=[];fl=[];en.forEach(e=>scene.remove(e.m));en=[];$('pause').style.display='none';$('tut').style.display='none';$('menu').style.display='flex';showScr('scr-home');me.position.set(0,500,0);me.visible=true}
+function restart(){paused=false;$('pause').style.display='none';startScene(curScene||SCENES[0])}
+function tutUpdate(){
+ if(tutStep<0||tutStep>=TUT.length){$('tut').style.display='none';return}
+ const s=TUT[tutStep];$('tut').style.display='block';$('tut').innerHTML='&#128203; TUTORIAL &nbsp; '+s.msg;
+ if(s.done()){tutStep++;
+  if(tutStep>=TUT.length){$('tut').innerHTML='&#10003; Tutorial abgeschlossen!';setTimeout(()=>{$('tut').style.display='none';gotoMain()},3500);return}
+  if(tutStep==1&&en.length==0)spawnEnemy();
+  if(tutStep==2&&en.length==0)spawnEnemy();
+  $('tut').innerHTML='&#128203; TUTORIAL &nbsp; '+TUT[tutStep].msg}}
+function bombImpact(){
+ if(!curScene||!curScene.bombing||bombsLeft<=0)return null;
+ const fwd=new V(0,0,-1).applyQuaternion(me.quaternion);
+ const P=me.position,vy0=fwd.y*speed*.5-4;
+ const disc=vy0*vy0+48*P.y;if(disc<0||P.y<2)return null;
+ const t=(-vy0+Math.sqrt(disc))/24;if(t<=0)return null;
+ return{x:P.x+fwd.x*speed*.5*t,z:P.z+fwd.z*speed*.5*t,t:Math.round(t*10)/10};
+}
+function checkAdminCode(){
+ const code=$('admin-code').value.trim();
+ $('admin-code').value='';
+ if(code==='1944'){$('admin-msg').textContent='';showScr('scr-classified')}
+ else{$('admin-msg').textContent='Falscher Code. Zugang verweigert.';setTimeout(()=>{if($('admin-msg'))$('admin-msg').textContent=''},2500)}}
+function dbg2(){const L=allGP();if(!L.length)return;$('dbg').textContent=L.map((g,k)=>k+': '+g.id.slice(0,34)+NL+g.axes.map((v,i)=>i+':'+v.toFixed(2)).join(' ')+NL+'Btn: '+([...g.buttons].map((b,i)=>b.pressed?'['+i+']':'').filter(Boolean).join(' ')||'–')).join(NL)+NL+'Gas '+Math.round(throttle*100)+'% ('+(cal.thr?'kalibriert':'Standard-Achse '+cfg.thrAxis)+') · G=Gas H=Seitenruder einlernen'+(calMode?NL+'>>> '+calMode.name+': jetzt Hebel/Pedal bewegen <<<':'')}
+function dbg(){const g=getGP();$('dbg').textContent=g?g.id.slice(0,48)+NL+g.axes.map((v,i)=>(i==cfg.yawAxis?'Y':i==cfg.thrAxis?'T':' ')+i+':'+v.toFixed(2)).join(' ')+NL+'Nicken '+(cfg.invPitch?'invertiert':'normal')+' · Gas '+(cfg.invThr?'invertiert':'normal'):(gpErr?'Joystick blockiert (eingebettete Seite): Datei herunterladen und lokal oeffnen':'Kein Joystick erkannt – bewege Stick oder druecke Taste'+(window.top!==window?' · Seite eingebettet: Datei herunterladen':''));$('gps').textContent=g?'Joystick: '+g.id.slice(0,60):'Kein Joystick erkannt'}
+let last=performance.now();
+function loop(t){requestAnimationFrame(loop);if(paused){last=t;return}const raw=Math.min(.05,(t-last)/1000);last=t;if(slowT>0)slowT-=raw;const dt=raw*(slowT>0?.2:1);let fwd=new V(0,0,-1);
+ if(state=='play')fwd=update(dt);else{overT+=dt;me.rotation.y+=dt*.3}
+ render(dt,fwd);if(state!='play'){me.position.set(0,500,0)}
+ fc++;calStep();$('dbg').style.display=state=='play'&&!calMode?'none':'block';hud();if(fc%4==0){dbg();dbg2()}}
+me.position.set(0,500,0);cam.position.set(0,504,18);curScene=SCENES[0];requestAnimationFrame(loop);
+</script></body></html>

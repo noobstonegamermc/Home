@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Makler-Imperium</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#edf0f3;--fg:#16202e;--cd:#fbfcfd;--mu:#566274;--ln:#c9d1dc;--gr:rgba(31,79,163,.06);--ac:#1f4fa3;--on:#fff;--bd:#c0392b;--gd:#1c7c4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--fg:#e6ebf2;--cd:#152130;--mu:#93a1b5;--ln:#2b3b50;--gr:rgba(106,166,255,.06);--ac:#6aa6ff;--on:#06121f;--bd:#ff8a7a;--gd:#4fd08a}}
+:root[data-theme="dark"]{--bg:#0e1621;--fg:#e6ebf2;--cd:#152130;--mu:#93a1b5;--ln:#2b3b50;--gr:rgba(106,166,255,.06);--ac:#6aa6ff;--on:#06121f;--bd:#ff8a7a;--gd:#4fd08a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--gr) 1px,transparent 1px),linear-gradient(90deg,var(--gr) 1px,transparent 1px);background-size:28px 28px;color:var(--fg);font:15px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cd);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--cd);border-bottom:2px solid var(--fg);padding:10px 14px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:960px;margin:0 auto}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px 14px;flex:1}
+.st .w b{font-size:22px;line-height:1.1}
+small,.t{color:var(--mu);font-size:12px}small{display:block}
+main{max-width:960px;margin:0 auto;padding:4px 14px 80px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0 4px}
+button{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--fg);border-radius:4px;padding:7px 11px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav button{white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+nav button.on{border-bottom-color:var(--ac);font-weight:700}
+.c{background:var(--cd);border:1px solid var(--ln);border-left:6px solid var(--vc,var(--ln));border-radius:4px;padding:12px 14px;margin:0 0 10px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.g .c{margin:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.up{color:var(--gd)}.dn{color:var(--bd)}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln)}
+.lg{padding:5px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:4px;z-index:20;max-width:90vw}
+.fc{width:100%;max-width:240px;box-sizing:border-box;margin:0 auto 8px;padding:10px 12px;border-radius:12px;color:#fff;background:linear-gradient(160deg,var(--t),#17202e 85%);box-shadow:0 0 0 2px var(--t),0 6px 16px rgba(0,0,0,.35)}.fh{display:flex;justify-content:space-between;align-items:flex-start}.fh b{font-size:34px;line-height:1}.fh small{align-self:center;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--t)}.fi{display:block;width:100%;height:84px;border-radius:8px;margin:6px 0 4px}.fn{font-weight:700;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;text-align:center;margin-top:6px}.fg b{display:block;font-size:17px}.fg small{display:block;color:rgba(255,255,255,.7);font-size:9px;letter-spacing:.02em}
+header{background:linear-gradient(100deg,var(--cd) 45%,color-mix(in srgb,var(--sea,var(--ac)) 26%,var(--cd)))}
+.sk{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;fill:var(--fg);opacity:.08;pointer-events:none}
+button,.c,.fc{transition:transform .15s,box-shadow .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.g .c:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.fc{position:relative;overflow:hidden}.fc:hover{transform:rotate(-1deg) scale(1.03)}
+.fc::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);background-size:260% 100%;animation:sh 5s linear infinite}
+.fc.dm{box-shadow:0 0 0 2px var(--t),0 0 24px var(--t),0 6px 16px rgba(0,0,0,.35)}
+.pl{transform-box:fill-box;transform-origin:center;animation:pl 1.4s ease-out infinite}
+.mp g{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.toast{animation:ti .25s}
+@keyframes sh{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes pl{from{transform:scale(.6);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes ti{from{transform:translate(-50%,14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#bn{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;gap:0;padding:0 0 env(safe-area-inset-bottom,0px);background:var(--cd);border-top:2px solid var(--fg)}
+#bn button{flex:1;display:flex;flex-direction:column;align-items:center;border:0;border-radius:0;background:none;padding:7px 2px;transition:none}
+#bn button:hover{transform:none;box-shadow:none}
+#bn button span{font-size:20px;line-height:1.1}
+#bn button small{font-size:10px}
+#bn button.on{background:color-mix(in srgb,var(--ac) 18%,var(--cd));box-shadow:inset 0 3px 0 var(--ac)}
+main nav:has(button:only-child){display:none}
+main{padding-bottom:96px}
+.toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 10px}
+.tl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;text-align:left}
+.tl span{font-size:24px}.tl b{font-size:26px;line-height:1}.tl small{font-size:11px;color:var(--mu)}
+#ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.6);backdrop-filter:blur(4px)}
+.pn{background:var(--cd);border:2px solid var(--fg);border-radius:8px;padding:16px;width:calc(100% - 32px);max-width:380px;max-height:86vh;overflow:auto}
+.na *{animation:none!important;transition:none!important}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header id="h"></header>
+<main id="m"></main>
+<nav id="bn"></nav><div id="ov" hidden></div><div class="toast" id="ty" hidden></div>
+<script>
+const MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],
+COL=["#c98a00","#2f7fd0","#7b5cd6","#2f9a8f"],
+TY=[["Wohnung",1,40,110],["Reihenhaus",1.1,90,150],["Altbau",.9,60,160],["Loft",1.2,70,130]],
+RN=[["Schönheit",200,12,1],["Modernisierung",480,28,2],["Luxus",1000,45,3]],
+RV=[["Immo Müller",.5,0],["Schmidt & Söhne",.4,1],["Kaiser Immobilien",.7,2]],
+eur=n=>Math.round(n).toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}),
+fm=n=>(n*100).toFixed(2).replace(".",",")+" %",
+rg=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rg(a,b+1)),
+$=i=>document.getElementById(i);
+let S,tab="b",id=0,sel=0,live=0;
+const val=p=>p.a*S.V[p.v].p*p.f*(p.m||1)*(.5+.5*p.c/100),
+rent=p=>val(p)*.0035,
+nm=p=>p.ty+" in "+S.V[p.v].n,
+own=i=>S.P.find(p=>p.id==i),
+wealth=r=>r.c+r.pr.reduce((s,p)=>s+val(p),0),
+nw=()=>S.cash-S.debt+S.P.reduce((s,p)=>s+val(p),0)+S.L.reduce((s,p)=>s+(p.res||0),0),
+date=()=>MN[S.m%12]+" "+(2027+Math.floor(S.m/12)),
+rank=()=>[{n:"Du",w:nw(),o:S.P.length},...S.R.map(r=>({n:r.n,w:wealth(r),o:r.pr.length}))].sort((a,b)=>b.w-a.w);
+
+function log(t){S.log.unshift(date()+": "+t);S.log.length=Math.min(S.log.length,40)}
+function msg(t){const e=$("ty");e.textContent=t;e.hidden=false;snd([440]);clearTimeout(msg.t);msg.t=setTimeout(()=>e.hidden=true,2600)}
+function go(x){tab=x;render()}
+function gA(){const a=gen();a.au=1;a.exp=S.m+1;a.ask=Math.round(val(a)*rg(.5,.75)/1000)*1000;a.bid=0;a.res=0;return a}
+function neg(i,f){if(S.over)return;const p=S.L.find(x=>x.id==i),t=p.tr||0;
+ if(t>=2)return msg("Der Verkäufer verhandelt nicht weiter.");
+ p.tr=t+1;const b=Math.round(p.ask*f/1000)*1000,m=(p.min||p.ask*.9)*(1-S.rep*.0005);
+ if(b>=m){p.ask=b;p.tr=2;S.nn=(S.nn||0)+1;S.rep=Math.min(100,S.rep+2);log("Verhandelt: "+nm(p)+" jetzt für "+eur(b)+".");msg("Einigung bei "+eur(b))}
+ else if(b>=m*.94){p.ask=Math.round(m*1.01/1000)*1000;msg("Gegenangebot des Verkäufers: "+eur(p.ask))}
+ else msg("Der Verkäufer lehnt ab. Noch "+(2-p.tr)+" Versuch(e).");
+ render()}
+function bid(i,f){if(S.over)return;const p=S.L.find(x=>x.id==i),b=Math.round(p.ask*f/1000)*1000,r=b*1.05,d=r-(p.res||0);
+ if(b<=p.bid)return msg("Dein Gebot muss höher sein als dein letztes.");
+ if(S.cash<d)return msg("Nicht genug Bargeld: Gebot plus 5 % Nebenkosten wird reserviert.");
+ S.cash-=d;S.nb=(S.nb||0)+1;p.res=r;p.bid=b;render()}
+function sold(p,x){S.ns=(S.ns||0)+1;S.cash+=x;S.P=S.P.filter(q=>q!=p);S.O=S.O.filter(o=>o.pid!=p.id);
+ if(x>=p.inv){S.rep=Math.min(100,S.rep+3);fx('💰')}log("Verkauft: "+nm(p)+" für "+eur(x)+" ("+(x>=p.inv?"+":"−")+eur(Math.abs(x-p.inv))+" Gewinn/Verlust).")}
+function oa(i,a){const p=own(i),o=S.O.find(x=>x.pid==i);if(!o)return;
+ if(a==1){S.I=S.I.filter(x=>x.id!=o.bid);sold(p,o.amt)}
+ else if(a==2){const m=Math.round((o.amt+val(p)*p.ls)/2000)*1000;
+  if(Math.random()<.6){sold(p,m);msg("Einigung bei "+eur(m))}else{S.O=S.O.filter(x=>x!=o);msg("Der Käufer ist abgesprungen.")}}
+ else S.O=S.O.filter(x=>x!=o);
+ render()}
+const DX=[[10,10],[210,10],[10,160],[210,160]],PRE=[['Zinnkrug','Krähen','Glocken','Pergament','Kupfer','Lampen','Ratsherren','Pfeffer','Mondschein','Schwalben'],['Möwen','Schilf','Silberwellen','Leuchtturm','Seerosen','Brisen','Ufer','Sonnen','Kiesel','Reiher'],['Raster','Zukunfts','Glas','Park','Quadrat','Neon','Linden','Funk','Licht','Taubenfeld'],['Anker','Lotsen','Kranz','Salz','Tau','Kai','Seemanns','Wind','Lachmöwen','Teer']],SUF=['gasse','weg','hof','steig','allee','ufer','kai','zeile','ring','pfad'],BY={Wohnung:[1950,2005],Reihenhaus:[1962,2015],Altbau:[1880,1915],Loft:[1900,1935]},FL=['EG','1. OG','2. OG','3. OG','4. OG','Dachgeschoss'],FT=[['Balkon',1.04,[0,1,2,3]],['Garten',1.06,[1,2]],['Seeblick',1.12,[1,3]],['Dachterrasse',1.08,[0,2,3]],['Fußbodenheizung',1.03,[0,1,2,3]],['Aufzug',1.03,[1,2,3]],['Tiefgarage',1.04,[2,3]],['Denkmalschutz',1.1,[0]],['Stuckdecken',1.07,[0]],['Kamin',1.05,[1,2]],['Lärmbelastung',.92,[0,3]],['Hinterhof',.96,[0]]];function mkSt(){const u=new Set(),o=[];for(let v=0;v<4;v++){const[x0,y0]=DX[v],n=()=>{let t;do t=PRE[v][ri(0,9)]+SUF[ri(0,9)];while(u.has(t));u.add(t);return t};o.push({v,n:n(),h:1,y:y0+43},{v,n:n(),h:1,y:y0+87},{v,n:n(),h:0,x:x0+60},{v,n:n(),h:0,x:x0+120})}return o}function place(p){const s=S.ST.filter(t=>t.v==p.v)[ri(0,3)],[x0,y0]=DX[p.v],q={st:s.n,no:ri(1,80),by:ri(BY[p.ty][0],BY[p.ty][1]),fl:p.ty=='Reihenhaus'?'Ganzes Haus':FL[ri(0,5)]};if(s.h){q.x=x0+12+rg(0,156);q.y=s.y}else{q.x=s.x;q.y=y0+12+rg(0,106)}const ok=FT.filter(f=>f[2].includes(p.v)),a=ok[ri(0,ok.length-1)],b=ok[ri(0,ok.length-1)],ft=a==b?[a]:[a,b];q.ft=ft.map(f=>f[0]);q.m=ft.reduce((r,f)=>r*f[1],1);return q}function mapSvg(){let s=`<svg viewBox='0 0 400 300' width='100%' role='img' aria-label='Stadtkarte' class='mp'><rect width='400' height='300' rx='10' fill='var(--bg)'/><path d='M200 0V300M0 150H400' stroke='var(--ln)' stroke-width='7' opacity='.7'/><circle cx='200' cy='150' r='10' fill='var(--cd)' stroke='var(--ln)' stroke-width='3'/><text x='392' y='296' font-size='8' text-anchor='end' style='fill:var(--mu)'>N ↑</text>`;DX.forEach(([x,y],v)=>{s+=`<rect x='${x}' y='${y}' width='180' height='130' rx='6' style='fill:${COL[v]};fill-opacity:.12;stroke:${COL[v]}'/>${deco(v,x,y)}<text x='${x+5}' y='${y+12}' font-size='10' font-weight='700' style='fill:${COL[v]}'>${S.V[v].n}</text>`});S.ST.forEach(t=>{const[x,y]=DX[t.v];s+=t.h?`<line x1='${x}' x2='${x+180}' y1='${t.y}' y2='${t.y}' style='stroke:var(--ln);stroke-width:3'/><text x='${x+4}' y='${t.y-3}' font-size='6.5' style='fill:var(--mu)'>${t.n}</text>`:`<line x1='${t.x}' x2='${t.x}' y1='${y}' y2='${y+130}' style='stroke:var(--ln);stroke-width:3'/><text transform='rotate(90 ${t.x+3} ${y+20})' x='${t.x+3}' y='${y+20}' font-size='6.5' style='fill:var(--mu)'>${t.n}</text>`});const mk=(p,f,st,r)=>`<g transform='translate(${p.x} ${p.y}) scale(${r/6})' onclick='pick(${p.id})' style='cursor:pointer'><title>${p.st} ${p.no}</title>${p.id==sel?`<circle r='9' class='pl' fill='none' stroke='${COL[p.v]}' stroke-width='1.5'/>`:''}<path d='M-6 4V-1L0-7l6 6v5z' stroke-linejoin='round' style='fill:${f};stroke:${st};stroke-width:${p.id==sel?2:1.2}'/><rect x='-1.3' y='0' width='2.6' height='4' style='fill:${st}' opacity='.6'/></g>`;S.L.forEach(p=>s+=mk(p,p.au?'var(--bd)':'var(--cd)',p.au?'var(--fg)':COL[p.v],5));S.P.forEach(p=>s+=mk(p,COL[p.v],'var(--fg)',6));S.R.forEach(r=>r.pr.forEach(p=>s+=mk(p,'var(--mu)','var(--cd)',3.5)));return s+'</svg>'}function info(){const o=own(sel),p=S.L.find(x=>x.id==sel)||o||S.R.flatMap(r=>r.pr).find(x=>x.id==sel);if(!p)return `<p class='t'>Klicke auf einen Punkt der Karte, um Details zu sehen.</p>`;const k=p.au?'Auktion':o?'Dein Besitz':S.L.includes(p)?'Angebot':'Konkurrenz',t={Auktion:'u',Angebot:'a','Dein Besitz':'p'}[k];return `<div class='c' style='--vc:${COL[p.v]}'>${fc(p)}<b>${p.st} ${p.no}</b> <span class='t'>${nm(p)}</span><div>${p.ty} von ${p.by}, ${p.fl}, ${p.a} m²</div><div class='t'>${p.ft.join(' · ')}</div><div class='t'>${k}${t?' · '+eur(o?val(p):p.ask):''}</div>${t?`<div class='row'><button class='p' onclick="go('${t}')">Zu ${({u:'Auktionen',a:'Angeboten',p:'Portfolio'})[t]}</button></div>`:''}</div>`}const SE=['❄️','🌸','☀️','🍂'],SC=['#6aa6ff','#5fd38a','#ffd24a','#ff9a4a'],sea=()=>Math.floor((S.m%12+1)/3)%4,IC={c:'🗺️',a:'🏠',u:'🔨',p:'💼',m:'📊',k:'🏆',i:'👥',g:'🎲',v:'🔑',b:'🏢'},SKY=(()=>{let d='M0 40',x=0;while(x<600){const w=ri(10,26),h=ri(8,34);d+=`L${x} ${40-h}L${x+w} ${40-h}`;x+=w}return d+'L600 40z'})(),HS2={Wohnung:p=>`<rect x='15' y='7' width='30' height='33' fill='#cfd6e0'/><rect x='15' y='7' width='30' height='3' fill='#8a97a8'/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x='${19+c*9}' y='${13+r*8}' width='5' height='5' fill='${(r+c+p.id)%3?'#ffd866':'#4a5a73'}'/>`).join('')).join('')}<rect x='27' y='33' width='6' height='7' fill='#4a5a73'/>`,Reihenhaus:p=>[[4,'#d98f6a'],[21,'#e6c46b'],[38,'#8fb7c9']].map(([x,c])=>`<path d='M${x} 40V22l8-8 8 8v18z' fill='${c}'/><path d='M${x-1} 23l9-10 9 10' fill='none' stroke='#5a3b33' stroke-width='2'/><rect x='${x+5}' y='30' width='4' height='10' fill='#4a3b36'/><rect x='${x+10}' y='25' width='3' height='3' fill='#ffd866'/>`).join(''),Altbau:p=>`<path d='M12 40V20h36v20z' fill='#e7dcc4'/><path d='M8 21l22-15 22 15z' fill='#7a5c50'/>${[0,1,2,3].map(i=>`<path d='M${15+i*9} 36v-9a2.5 2.5 0 015 0v9z' fill='${(i+p.id)%2?'#ffd866':'#5a4a40'}'/>`).join('')}<rect x='28' y='9' width='4' height='7' fill='#e7dcc4'/>`,Loft:p=>`<path d='M6 40V17l11 6v-6l11 6v-6l11 6v-6l11 6V40z' fill='#b9c0c9'/><rect x='10' y='27' width='40' height='8' fill='#6c8fb0'/><path d='M10 31h40M20 27v8M30 27v8M40 27v8' stroke='#e9f1f8' stroke-width='.8'/><rect x='46' y='8' width='4' height='12' fill='#8a6f63'/>`};
+document.body.insertAdjacentHTML('afterbegin',`<svg width='0' height='0' style='position:absolute' aria-hidden='true'><defs>${[['#f4b66a','#f9e2b8'],['#7cc4ff','#dff3ff'],['#7fe0cf','#e8fbf6'],['#ff8f6b','#ffd9a3']].map((c,i)=>`<linearGradient id='sk${i}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c[0]}'/><stop offset='1' stop-color='${c[1]}'/></linearGradient>`).join('')}</defs></svg>`);
+function deco(v,x,y){let s='';const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');if(v==0)s=R(24,i=>`<rect x='${x+8+i%8*21}' y='${y+24+Math.floor(i/8)*34}' width='14' height='9' rx='1' fill='${COL[0]}' opacity='.2'/>`);if(v==1)s=`<ellipse cx='${x+128}' cy='${y+88}' rx='44' ry='28' fill='#4aa3e6' opacity='.35'/><ellipse cx='${x+128}' cy='${y+88}' rx='30' ry='17' fill='#8fd0ff' opacity='.35'/>`+R(3,i=>`<path d='M${x+100} ${y+78+i*10}q7-4 14 0t14 0 14 0' stroke='#fff' fill='none' opacity='.55'/>`);if(v==2)s=R(9,i=>`<circle cx='${x+20+i%3*30}' cy='${y+30+Math.floor(i/3)*40}' r='${6+i%2*2}' fill='#3fae7a' opacity='.4'/>`)+R(6,i=>`<rect x='${x+110+i%3*20}' y='${y+28+Math.floor(i/3)*44}' width='12' height='16' fill='${COL[2]}' opacity='.2'/>`);if(v==3)s=`<rect x='${x}' y='${y+100}' width='180' height='30' fill='#3a7ab8' opacity='.35'/>`+R(4,i=>`<rect x='${x+16+i*42}' y='${y+92}' width='6' height='22' fill='#8b6f55' opacity='.75'/>`)+R(6,i=>`<rect x='${x+14+i%3*20}' y='${y+26+Math.floor(i/3)*18}' width='16' height='9' fill='${['#d1495b','#edae49','#00798c'][i%3]}' opacity='.5'/>`);return s}
+function chart(){const h=S.H,mx=Math.max(...h),mn=Math.min(...h),n=Math.max(1,h.length-1),l=h.map((v,i)=>(i/n*300)+','+(52-(v-mn)/(mx-mn||1)*44)).join(' ');return `<svg viewBox='0 0 300 60' preserveAspectRatio='none' width='100%' height='90' role='img' aria-label='Vermögensverlauf'><defs><linearGradient id='ag' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='var(--ac)' stop-opacity='.45'/><stop offset='1' stop-color='var(--ac)' stop-opacity='0'/></linearGradient></defs>${[15,30,45].map(y=>`<line x1='0' x2='300' y1='${y}' y2='${y}' stroke='var(--ln)' stroke-width='.5'/>`).join('')}<polygon points='0,60 ${l} 300,60' fill='url(#ag)'/><polyline points='${l}' fill='none' stroke='var(--ac)' stroke-width='2' vector-effect='non-scaling-stroke'/></svg><div class='t'>Start ${eur(h[0])}, aktuell ${eur(h[h.length-1])}</div>`}
+function fx(s){snd([660,880,1100]);if(!SET.an||matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<24;i++){const e=document.createElement('i');e.textContent=s;e.style.cssText='position:fixed;top:-30px;left:'+rg(3,95)+'vw;font-style:normal;font-size:'+ri(16,30)+'px;z-index:30;pointer-events:none';document.body.appendChild(e);e.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY(110vh) rotate('+ri(-400,400)+'deg)'}],{duration:ri(1400,2600),delay:ri(0,500),easing:'ease-in'}).onfinish=()=>e.remove()}}
+const CFG={r:{len:60,cash:150000,rate:.04,ev:1,bad:0,comp:1,rc:150000},k:{len:60,cash:150000,rate:.04,ev:1,bad:0,comp:1,rc:150000},h:{len:120,cash:50000,rate:.06,ev:1.5,bad:.45,comp:1.7,rc:220000},s:{len:36,cash:120000,rate:.04,ev:.6,bad:0,comp:.7,rc:150000}},KD=[{rate:.03,ev:.6,bad:0,comp:.6},{rate:.04,ev:1,bad:0,comp:1},{rate:.055,ev:1.3,bad:.3,comp:1.4},{rate:.07,ev:1.6,bad:.5,comp:1.8}];
+const STEPS=[['Dein erstes Haus','Kaufe dein erstes Haus: Tab „Häuser“, dann „Kaufen“. Ein Gutachten (400 €) zeigt den echten Wert.',()=>S.P.length>=1],['Renovieren','Öffne das „Portfolio“ und starte eine Renovierung. Sie hebt den Wert und erfüllt Kundenwünsche.',()=>S.P.some(p=>p.rk!=null)],['Der erste Kunde','Tab „Kunden“: Wähle dein Haus und tippe auf „Zeigen“. Passt ein Wunsch, gibt es ein Angebot.',()=>S.I.some(b=>b.last)],['Der erste Verkauf','Nimm ein Angebot im „Portfolio“ an.',()=>S.ns>=1],['Hart verhandeln','Tab „Häuser“: Drücke bei einem Angebot auf −10 % und handle den Preis herunter.',()=>S.nn>=1],['Auktion','Tab „Auktion“: Gib ein verdecktes Gebot ab. Wer am Monatsende am höchsten bietet, gewinnt.',()=>S.nb>=1],['Dein Ruf wächst','Sammle 15 Ruf durch Verkäufe, Verhandlungen und Aufträge.',()=>S.rep>=15],['Das große Ziel','Erreiche 300.000 € Vermögen. Danach spielst du frei weiter.',()=>nw()>=300000]],AC=[['🏠','Erstes Haus',()=>S.P.length>=1],['✨','Modernisierer',()=>S.P.some(p=>p.mod)],['💎','Luxus-Fan',()=>S.P.some(p=>p.lux)],['🌊','Seeblick-Besitzer',()=>S.P.some(p=>p.ft.includes('Seeblick'))],['💰','Verkaufsprofi (3 Verkäufe)',()=>S.ns>=3],['🤝','Verhandler (3 Einigungen)',()=>S.nn>=3],['🔨','Auktionsgewinner',()=>S.na>=1],['🎯','Treffsicher (Schätzspiel)',()=>S.gh>=1],['👥','Gefragter Makler (6 Kunden)',()=>S.I.length>=6],['🏆','Halbe Million',()=>nw()>=500000],['💸','Millionär',()=>nw()>=1000000],['🧾','Schuldenfrei mit 3 Häusern',()=>S.debt==0&&S.P.length>=3],['🔑','Vermieter (3 Mieter)',()=>S.P.filter(p=>p.tn).length>=3]];
+function stepCheck(){if(S.mode!='s'||S.sp>=STEPS.length)return;const s=STEPS[S.sp];if(s[2]()){S.sp++;S.rep=Math.min(100,S.rep+5);S.cash+=5000;log('📖 Kapitel geschafft: '+s[0]+' (+5 Ruf, +5.000 €).');fx('⭐');if(S.sp>=STEPS.length){log('🎓 Story abgeschlossen! Du spielst jetzt frei weiter.');S.cf=Object.assign({},S.cf,{len:0})}}}
+function acCheck(){S.ac=S.ac||[];AC.forEach((a,i)=>{if(!S.ac.includes(i)&&a[2]()){S.ac.push(i);log('🏅 Erfolg: '+a[1]+'.');msg('🏅 Erfolg: '+a[1]);fx(a[0])}})}
+function storyBox(){const s=STEPS[S.sp];return `<div class='c' style='--vc:var(--ac)'><div><span style='font-size:26px'>👩‍💼</span> <b>Frau Lindner</b> <span class='t'>Kapitel ${S.sp+1} von ${STEPS.length}: ${s[0]}</span></div><div style='margin-top:4px'>${s[1]}</div><div style='height:5px;border-radius:3px;background:var(--ln);margin-top:8px'><div style='height:5px;border-radius:3px;background:var(--ac);width:${S.sp/STEPS.length*100}%'></div></div></div>`}
+function ss(){init('s');render()}
+function guess(){const p=S.gq,v=val(p),e=Math.abs(+$('gv').value-v)/v,r=e<.05?8000:e<.15?3000:e<.3?1000:0;S.cash+=r;if(e<.05){S.rep=Math.min(100,S.rep+2);S.gh=(S.gh||0)+1}S.gr='Echter Wert: '+eur(v)+'. Du lagst '+Math.round(e*100)+' % daneben. '+(r?'Prämie: '+eur(r)+'.':'Keine Prämie.');if(r)fx('🎯');render()}
+function spin(){if(S.sw===S.m)return;S.sw=S.m;const W=[['💶 +2.000 €',()=>S.cash+=2000],['💰 +5.000 €',()=>S.cash+=5000],['🤑 +12.000 €',()=>S.cash+=12000],['⭐ +3 Ruf',()=>S.rep=Math.min(100,S.rep+3)],['📅 +1 Termin',()=>S.t++],['🔧 −1.500 € Reparatur',()=>S.cash-=1500]],bag=[0,0,0,1,1,1,2,3,3,3,4,4,5,5],el=$('wr');let n=0;const iv=setInterval(()=>{el.textContent=W[ri(0,5)][0];if(++n>14){clearInterval(iv);const k=bag[ri(0,bag.length-1)];W[k][1]();S.wr=W[k][0];log('🎡 Monatsrad: '+W[k][0]);if(k!=5)fx('🎡');render()}},90)}
+function gamesTab(){if(S.gs!==S.m){S.gq=gen();S.gs=S.m;S.gr=''}const q=S.gq,done=S.sw===S.m,ac=S.ac||[];return `<div class='g'><div class='c'><b>🎯 Preis-Schätzen</b><div class='t'>Einmal pro Monat: Schätze den Marktwert. Je näher, desto höher die Prämie.</div>${fc(q)}<div class='t' style='text-align:center'>${nm(q)}, ${q.a} m², ${q.ft.join(', ')}</div>${S.gr?`<p>${S.gr}</p>`:`<input id='gv' type='range' min='50000' max='1200000' step='5000' value='300000' style='width:100%' oninput='$("gl").textContent=eur(this.value)'><div><b id='gl'>${eur(300000)}</b></div><div class='row'><button class='p' onclick='guess()'>Schätzen</button></div>`}</div><div class='c'><b>🎡 Monatsrad</b><div class='t'>Einmal pro Monat drehen: kleine Boni, selten Pech.</div><div id='wr' style='font-size:22px;margin:10px 0'>${done?(S.wr||'…'):'❓'}</div><div class='row'><button class='p' onclick='spin()' ${done?'disabled':''}>Drehen</button></div></div></div><div class='c'><b>🏅 Erfolge (${ac.length} von ${AC.length})</b><div class='row'>${AC.map((a,i)=>`<span class='t' style='padding:4px 8px;border:1px solid var(--ln);border-radius:4px;${ac.includes(i)?'':'opacity:.4'}'>${a[0]} ${a[1]}</span>`).join('')}</div></div>`}
+const FN=['Anna','Jonas','Mara','Tim','Lena','Felix','Sophie','Ben','Ayse','Mehmet','Ines','Luca','Sofia','Ahmed','Olga','Piotr','Chiara','Noah','Yara','Tobias','Fatima','Mateo','Nora','David','Leyla','Jan','Hannah','Karim','Maja','Tom','Elif','Paul','Clara','Ivan','Mia','Samir','Greta','Oskar','Lucia','Bruno','Svenja','Timo','Amara','Emre','Kenji','Lisa','Malte','Zoe','Hugo','Ida'],LN=['Brandt','Schmidt','Wagner','Becker','Keller','Lange','Fischer','Krüger','Yilmaz','Kowalski','Rossi','Hoffmann','Nguyen','Petrov','Haddad','Okafor','Schneider','Meyer','Weber','Koch','Richter','Wolf','Neumann','Schwarz','Zimmermann','Braun','Hartmann','Lehmann','Schulz','Krause','Vogel','Berger','Fuchs','Maier','Peters','Lorenz','Jansen','Demir','Kaya','Celik','Costa','Santos','Novak','Horvat','Ivanova','Larsen','Dubois','Schuster','Engel','Sommer','Möller','König'];
+function rnm(){return (Math.random()<.1?['Dr. ','Prof. '][ri(0,1)]:'')+FN[ri(0,FN.length-1)]+' '+LN[ri(0,LN.length-1)]}
+function gT(){const J=[['🎓','Student',55],['🍳','Koch',60],['🏥','Pfleger',70],['🎸','Musikerin',45],['💻','Entwickler',75],['📚','Lehrerin',80],['🧓','Rentner',85],['🔧','Handwerker',65]],j=J[ri(0,7)];return {n:rnm(),av:j[0],t:j[1],z:Math.max(25,Math.min(98,j[2]+ri(-15,15))),mx:rg(.9,1.15),tol:ri(0,2),sat:60}}
+function tRent(p){S.rp=S.rp||[];if(p.sr!=null&&p.sr<S.m){p.sr=null;p.cd=[gT(),gT(),gT()].slice(0,ri(2,3));p.cx=S.m+2}if(p.cd&&p.cx<=S.m)p.cd=null;const t=p.tn;if(!t)return 0;const rp=S.rp.find(x=>x.pid==p.id);if(t.rq==null&&Math.random()<.06)t.rq=ri(0,1);t.sat=Math.max(0,Math.min(100,t.sat+(rp?-8:[2,1,0][t.rl])));if(rp&&S.m-rp.m>=2)p.c=Math.max(0,p.c-3);let r=0;if(Math.random()<(100-t.z)/400)log('💸 Mietausfall bei '+nm(p)+': '+t.n+' zahlt nicht.');else r=t.rent*(rp&&S.m-rp.m>=1?.8:1);if(!rp&&Math.random()<.05+(100-t.z)/1000+[.04,.01,-.02][t.rl]+(t.pet?.02:0)){const x={pid:p.id,t:['Heizung defekt','Wasserschaden','Schimmel im Bad','Fenster undicht','Elektrik fällt aus'][ri(0,4)],c:Math.max(200,Math.round(val(p)*rg(.002,.008)/50)*50),m:S.m};S.rp.push(x);log('🔧 '+x.t+' bei '+nm(p)+'. Kosten '+eur(x.c)+'.')}if(t.sat<25){log('🚪 '+t.n+' zieht aus '+nm(p)+' aus (unzufrieden).');p.tn=null;S.rp=S.rp.filter(x=>x.pid!=p.id)}else if(--t.mo<=0){if(t.sat>=60){t.mo=12;log('🔁 '+t.n+' verlängert den Vertrag für '+nm(p)+'.')}else{log('🚪 '+t.n+' zieht nach Vertragsende aus '+nm(p)+' aus.');p.tn=null}}return r}
+function srch(i){const p=own(i);if(S.cash<200)return msg('Nicht genug Bargeld.');S.cash-=200;p.sr=S.m;render()}
+function lease(i,k){const p=own(i),c=p.cd[k],f=[.9,1,1.1][+$('lf'+i).value],rl=+$('lr'+i).value,mo=+$('lm'+i).value;if(f>c.mx)return msg(c.n+': „Die Miete ist mir zu hoch.“');if(rl>c.tol)return msg(c.n+': „Die Hausordnung ist mir zu streng.“');p.tn=Object.assign({},c,{rent:Math.round(rent(p)*f/10)*10,mo,rl,sat:60});p.cd=null;log('🔑 '+c.n+' zieht in '+nm(p)+' ein ('+eur(p.tn.rent)+' pro Monat).');fx('🔑');render()}
+function kick(i){const p=own(i);p.tn=null;S.rp=(S.rp||[]).filter(x=>x.pid!=i);render()}
+function fix(i){const r=(S.rp||[]).find(x=>x.pid==i),p=own(i);if(!r)return;if(S.cash<r.c)return msg('Nicht genug Bargeld.');S.cash-=r.c;S.rp=S.rp.filter(x=>x!=r);if(p.tn)p.tn.sat=Math.min(100,p.tn.sat+12);log('🔧 Repariert: '+r.t+' bei '+nm(p)+' ('+eur(r.c)+').');render()}
+function rentTab(){S.rp=S.rp||[];const tot=S.P.reduce((s,p)=>s+(p.tn?p.tn.rent:0),0);return `<div class='c'><b>🔑 Vermietung</b> <span class='t'>Mieteinnahmen ca. ${eur(tot)} pro Monat. Locker lockt mehr Bewerber, bringt aber mehr Schäden. Der große Gewinn liegt weiter im Kaufen und Verkaufen.</span></div><div class='g'>${S.P.filter(p=>!p.rn).map(p=>{const t=p.tn,rp=S.rp.find(x=>x.pid==p.id);return `<div class='c' style='--vc:${COL[p.v]}'><b>${nm(p)}</b> <span class='t'>${p.st} ${p.no}, Marktmiete ${eur(rent(p))}</span>${t?`<div>${t.av} ${t.n}, ${t.t}</div><div class='t'>Miete ${eur(t.rent)} (Markt ${eur(rent(p))}), Zufriedenheit ${Math.round(t.sat)} %, noch ${t.mo} Mon., Ordnung ${['locker','normal','streng'][t.rl]}</div><div style='height:6px;border-radius:3px;background:var(--ln);margin:6px 0'><div style='height:6px;border-radius:3px;width:${t.sat}%;background:${t.sat>60?'var(--gd)':t.sat>35?'#d9a400':'var(--bd)'}'></div></div>${t.rq!=null?`<div class='c'><b>📨 ${t.n}</b> ${t.rq?'möchte ein Haustier halten.':'bittet um Mietsenkung (−10 %).'}<div class='row'><button class='p' onclick='ans(${p.id},1)'>Zustimmen</button><button onclick='ans(${p.id},0)'>Ablehnen</button></div></div>`:''}<div class='row'><button onclick='tact(${p.id},0)'>Miete +5 %</button><button onclick='tact(${p.id},1)'>Miete +10 %</button><button onclick='tact(${p.id},2)'>Miete −5 %</button><button onclick='tact(${p.id},3)'>Wohlfühlpaket</button><button onclick='tact(${p.id},4)'>Vertrag +12 Mon.</button></div><div class='row'><select onchange='rule(${p.id},+this.value)'>${['Locker','Normal','Streng'].map((n,k)=>`<option value='${k}' ${t.rl==k?'selected':''}>${n}</option>`).join('')}</select><button onclick='kick(${p.id})'>Kündigen</button></div>`:p.sr!=null?`<div class='t'>🔎 Mietersuche läuft, Bewerber kommen nächsten Monat.</div>`:p.cd?`<div class='t'>Bewerber, lege den Vertrag fest:</div><div class='row'><select id='lf${p.id}'><option value='0'>Miete −10 %</option><option value='1' selected>Marktmiete</option><option value='2'>Miete +10 %</option></select><select id='lr${p.id}'><option value='0'>Locker</option><option value='1' selected>Normal</option><option value='2'>Streng</option></select><select id='lm${p.id}'><option value='12'>12 Mon.</option><option value='24' selected>24 Mon.</option></select></div>${p.cd.map((c,k)=>`<div class='row'><span>${c.av} ${c.n}, ${c.t}, Zuverlässigkeit ${c.z} %</span><button onclick='lease(${p.id},${k})'>Vertrag anbieten</button></div>`).join('')}`:`<div class='row'><button class='p' onclick='srch(${p.id})'>Mieter suchen (200 €)</button></div>`}${rp?`<div>🔧 ${rp.t}: ${eur(rp.c)} <button onclick='fix(${p.id})'>Reparieren</button></div>`:''}</div>`}).join('')||`<p class='t'>Du besitzt noch kein Haus.</p>`}</div>`}
+const SEC=[['🏢','Büro',['b']],['🏙️','Stadt',['c','a','u']],['💼','Besitz',['p','v','i']],['📈','Markt',['m','k','l']],['🎲','Extras',['g']]];
+let SET=Object.assign({snd:1,vol:.5,fs:1,th:'auto',an:1},(()=>{try{return JSON.parse(localStorage.getItem('makler-set'))||{}}catch(e){return {}}})()),AX;
+function applySet(){document.body.style.zoom=[.9,1,1.15,1.3][SET.fs];const r=document.documentElement;if(SET.th=='auto')delete r.dataset.theme;else r.dataset.theme=SET.th;r.classList.toggle('na',!SET.an);try{localStorage.setItem('makler-set',JSON.stringify(SET))}catch(e){}}
+function snd(f){if(!SET.snd)return;try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();const t=AX.currentTime;f.forEach((hz,i)=>{const o=AX.createOscillator(),g=AX.createGain(),s=t+i*.09;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(SET.vol*.25,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.connect(g);g.connect(AX.destination);o.start(s);o.stop(s+.22)})}catch(e){}}
+function st(k,v){v=+v;if(k=='vol')v=[.25,.5,.85][v];if(k=='th')v=['auto','light','dark'][v];SET[k]=v;applySet();$('ov').innerHTML=panel();if(k=='snd'||k=='vol')snd([523,659])}
+function panel(){const op=(k,n,o,v)=>`<label class='t'>${n}<br><select data-k='${k}' onchange='st(this.dataset.k,this.value)'>${o.map((x,i)=>`<option value='${i}' ${v==i?'selected':''}>${x}</option>`).join('')}</select></label>`;return `<div class='pn'><b style='font-size:20px'>⏸ Pause</b>${live?`<div class='row'><button class='p' onclick='pm()'>Weiterspielen</button><button onclick='cf2(this,rst)'>Neustart</button><button onclick='cf2(this,hm)'>Hauptmenü</button></div><div class='t'>Neustart und Hauptmenü: zweimal tippen.</div>`:`<div class='row'><button class='p' onclick='pm()'>Schließen</button></div>`}<hr style='border:0;border-top:1px solid var(--ln);margin:12px 0'><b>Einstellungen</b><div class='row'>${op('snd','Ton',['Aus','An'],SET.snd)}${op('vol','Lautstärke',['Leise','Mittel','Laut'],SET.vol<.4?0:SET.vol<.7?1:2)}${op('fs','Größe',['Klein','Normal','Groß','Sehr groß'],SET.fs)}${op('th','Farbschema',['Auto','Hell','Dunkel'],['auto','light','dark'].indexOf(SET.th))}${op('an','Animationen',['Aus','An'],SET.an)}</div></div>`}
+function pm(){const o=$('ov');if(!o.hidden){o.hidden=true;return}o.innerHTML=panel();o.hidden=false}
+function cf2(b,f){if(b.dataset.s)f();else{b.dataset.s=1;b.textContent='Sicher?'}}
+function rst(){$('ov').hidden=true;init(S.mode,S.mode=='k'?S.cf:undefined);render()}
+function hm(){$('ov').hidden=true;menu()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')pm()});$('ov').addEventListener('click',e=>{if(e.target.id=='ov')pm()});applySet();
+function bnav(){$('bn').innerHTML=SEC.map(s=>`<button class='${s[2].includes(tab)?'on':''}' onclick='go(this.dataset.t)' data-t='${s[2][0]}'><span>${s[0]}</span><small>${s[1]}</small></button>`).join('')}
+function homeTab(){S.rp=S.rp||[];const E=S.P.filter(p=>!p.tn&&!p.rn&&p.sr==null&&!p.cd).length,rq=S.P.filter(p=>p.tn&&p.tn.rq!=null).length,tile=(ic,n,l,t)=>`<button class='tl' onclick='go(this.dataset.t)' data-t='${t}'><span>${ic}</span><b>${n}</b><small>${l}</small></button>`;return `<div class='c'><b>🎯 ${MS[S.q][0]}</b> <small>Belohnung: +5 Ruf</small></div><div class='tg'>${tile('📩',S.O.length,'Angebote an dich','p')}${tile('👥',S.I.length,'Kunden, '+S.t+' Termine','i')}${tile('🔧',S.rp.length+rq,'Reparaturen und Anfragen','v')}${tile('🏚️',E,'Objekte ohne Mieter','v')}${tile('🏠',S.L.filter(p=>!p.au).length,'Häuser im Angebot','a')}${tile('🔨',S.L.filter(p=>p.au).length,'Auktionen','u')}${tile('🎲',(S.sw===S.m?0:1)+(S.gs===S.m&&S.gr?0:1),'Minispiele bereit','g')}${tile('💼',S.P.length,'Deine Objekte','p')}</div><div class='c'>${hint()||'💡 Tipp: Zeige Kunden deine Objekte und vermiete leere Häuser.'}</div>`}
+function tact(i,a){const p=own(i),t=p.tn;if(!t)return;const q=x=>Math.round(x/10)*10;if(a<2){const nr=q(t.rent*(a?1.1:1.05));if(nr<=rent(p)*t.mx&&t.sat>=40&&Math.random()>(100-t.sat)/200){t.rent=nr;t.sat=Math.max(0,t.sat-6);msg(t.n+': „Na gut, einverstanden.“')}else{t.sat=Math.max(0,t.sat-10);msg(t.n+': „Das akzeptiere ich nicht.“')}}else if(a==2){t.rent=q(t.rent*.95);t.sat=Math.min(100,t.sat+10);msg(t.n+': „Danke, das ist fair.“')}else if(a==3){const c=Math.round(val(p)*.01/50)*50;if(S.cash<c)return msg('Nicht genug Bargeld.');S.cash-=c;t.sat=Math.min(100,t.sat+8);p.c=Math.min(100,p.c+2);msg('Wohlfühlpaket für '+t.n+' ('+eur(c)+')')}else if(t.sat>=50){t.mo+=12;t.rent=q(t.rent*1.03);msg(t.n+': „Gerne, ich bleibe.“')}else msg(t.n+': „Ich möchte mich nicht länger binden.“');render()}
+function rule(i,v){const t=own(i).tn;if(!t)return;t.sat=Math.max(0,Math.min(100,t.sat+(v>t.rl?(v>t.tol?-20:-8):5)));t.rl=v;render()}
+function ans(i,ok){const t=own(i).tn;if(!t||t.rq==null)return;const k=t.rq;t.rq=null;if(k==0){if(ok){t.rent=Math.round(t.rent*.9/10)*10;t.sat=Math.min(100,t.sat+8)}else t.sat=Math.max(0,t.sat-10)}else{if(ok){t.pet=1;t.sat=Math.min(100,t.sat+10)}else t.sat=Math.max(0,t.sat-8)}render()}
+function sr(){init('r');render()}function sh(){init('h');render()}
+function initK(){const d=+$('kd').value,c=+$('kc').value;init('k',Object.assign({len:+$('kl').value,cash:c,rc:Math.round(Math.max(c,100000)*(1+.15*d))},KD[d]));render()}
+function goOn(){S.mode='k';S.cf=Object.assign({},S.cf,{len:0});S.over=0;log('▶️ Ungewertet weiter im Kreativ-Modus.');render()}
+function menu(){tab='b';live=0;$('bn').innerHTML='';$('h').innerHTML=`<div class='bar'><b style='font-size:20px'>🏠 Makler-Imperium</b></div>`;$('m').innerHTML=`${S&&!S.over?`<div class='c'><b>▶ Laufendes Spiel</b> <span class='t'>${({r:'Ranked',k:'Kreativ',h:'Hardcore',s:'Story'})[S.mode]}, Monat ${S.m}</span><div class='row'><button class='p' onclick='render()'>Fortsetzen</button></div></div>`:''}<div class='row' style='margin-bottom:10px'><button onclick='pm()'>⚙️ Einstellungen</button></div><div class='g'><div class='c'><b>📖 Story</b><p class='t'>Lerne das Spiel Schritt für Schritt mit deiner Mentorin Frau Lindner.</p><div class='row'><button class='p' onclick='ss()'>Spielen</button></div></div><div class='c'><b>🏆 Ranked</b><p class='t'>Der Standard: 60 Monate, 150.000 € Startgeld, immer die gleichen Regeln.</p><div class='row'><button class='p' onclick='sr()'>Spielen</button></div></div><div class='c'><b>🎨 Kreativ</b><p class='t'>Du bestimmst Spielzeit, Startgeld und Schwierigkeit. Wird nie gewertet.</p><div class='row'><label class='t'>Monate<br><select id='kl'><option value='24'>24</option><option value='60' selected>60</option><option value='120'>120</option><option value='240'>240</option><option value='0'>unendlich</option></select></label><label class='t'>Startgeld<br><select id='kc'><option value='50000'>50.000 €</option><option value='150000' selected>150.000 €</option><option value='500000'>500.000 €</option><option value='1000000'>1 Mio. €</option></select></label><label class='t'>Schwierigkeit<br><select id='kd'><option value='0'>Leicht</option><option value='1' selected>Normal</option><option value='2'>Schwer</option><option value='3'>Extrem</option></select></label></div><div class='row'><button class='p' onclick='initK()'>Spielen</button></div></div><div class='c'><b>💀 Hardcore</b><p class='t'>Sehr schwer und lang: 120 Monate, nur 50.000 € Startgeld, hohe Zinsen, mehr Krisen, starke Konkurrenz. Nur zum Spaß, ungewertet.</p><div class='row'><button class='p' onclick='sh()'>Spielen</button></div></div></div>`}
+function fc(p){const L=['LAGE','ZUSTAND','FLÄCHE','AUSSTATTUNG','CHARME','RUHE'],RU=[70,85,75,50],HS={Wohnung:`<rect x='14' y='4' width='32' height='38' rx='2'/><path d='M19 9h6v6h-6zm12 0h6v6h-6zm-12 10h6v6h-6zm12 0h6v6h-6z' fill='#1b2535'/>`,Reihenhaus:`<path d='M3 40V22l8-8 8 8v18zM19 40V22l8-8 8 8v18zM35 40V22l8-8 8 8v18z'/>`,Altbau:`<path d='M10 42V20L30 5l20 15v22z'/><rect x='25' y='24' width='10' height='18' fill='#1b2535'/>`,Loft:`<path d='M6 40V14l8 6V12l8 8V10l8 10V8l8 10V40z'/>`},o=own(p.id),kn=o||p.rev,zu=kn?p.c:Math.round(p.c/20)*20,st=[Math.min(99,Math.round(S.V[p.v].p/6000*59+40)),Math.min(99,Math.round(zu)),Math.min(99,Math.round(p.a*.6)),Math.min(99,Math.round(p.m*75)),Math.max(30,Math.min(99,Math.round(99-(p.by-1880)/140*60))),Math.max(20,Math.min(99,RU[p.v]+(p.ft.includes('Lärmbelastung')?-25:0)+(p.ft.includes('Hinterhof')?10:0)))],ov=Math.round(st.reduce((a,b)=>a+b,0)/6),T=ov>=85?['Diamant','#58d6ff']:ov>=75?['Gold','#e0b13a']:ov>=65?['Silber','#9aa6b6']:['Bronze','#b5764a'];return `<div class='fc${T[0]=='Diamant'?' dm':''}' style='--t:${T[1]}'><div class='fh'><b>${ov}</b><small>${T[0]}</small></div><svg viewBox='0 0 120 44' preserveAspectRatio='xMidYMid slice' class='fi'><rect width='120' height='44' fill='url(#sk${p.v})'/><circle cx='${p.v==3?100:18}' cy='11' r='6' fill='${p.v==3?'#ff6f4a':'#fff3b8'}' opacity='.9'/>${p.v==1?`<path d='M0 40q10-3 20 0t20 0 20 0 20 0 20 0 20 0V44H0z' fill='#3a86c9'/>`:`<rect y='40' width='120' height='4' fill='#2a3342'/>`}<g transform='translate(30 0)'>${HS2[p.ty](p)}</g>${p.mod?`<text x='3' y='43' font-size='7'>✨</text>`:''}${p.lux?`<text x='108' y='43' font-size='7'>💎</text>`:''}</svg><div class='fn'>${p.st} ${p.no}</div><div class='fg'>${st.map((v,i)=>`<div><b>${v}</b><small>${L[i]}</small></div>`).join('')}</div></div>`}const WI={See:['Seeblick','🌊',p=>p.ft.includes('Seeblick')],Garten:['Garten','🌳',p=>p.ft.includes('Garten')],Altbau:['Altbau-Charme','🏛️',p=>p.ty=='Altbau'],Ruhe:['Ruhe','🌿',p=>!p.ft.includes('Lärmbelastung')],Modern:['Modern','✨',p=>p.mod],Luxus:['Luxus','💎',p=>p.lux],Familie:['Familie','👪',p=>p.a>=90],Zentrum:['Zentrum','🏙️',p=>p.v==0],Mieter:['Vermietet','🔑',p=>p.tn]},MS=[['Besitze 2 Objekte mit Balkon',()=>S.P.filter(p=>p.ft.includes('Balkon')).length>=2],['Besitze ein modernisiertes Objekt',()=>S.P.some(p=>p.mod)],['Besitze ein Objekt im Seeviertel',()=>S.P.some(p=>p.v==1)],['Habe 300.000 € Bargeld',()=>S.cash>=300000],['Besitze ein Denkmal',()=>S.P.some(p=>p.ft.includes('Denkmalschutz'))],['Besitze ein Objekt mit Seeblick',()=>S.P.some(p=>p.ft.includes('Seeblick'))]];const PF=[['👨‍👩‍👧','Familie mit zwei Kindern','Wir brauchen Platz und einen Garten.',['Garten','Familie'],[300,700],2],['🧑‍🎓','Studentin','Hauptsache zentral und bezahlbar.',['Zentrum','Ruhe'],[120,300],0],['👩‍⚕️','Ärztin','Nach den Nachtdiensten brauche ich Ruhe.',['Ruhe','Modern'],[250,550],1],['🧑‍🎨','Kunstsammler','Ich suche Stuck, Dielen und Charakter.',['Altbau','Luxus'],[350,800],0],['👴','Ruhestandspaar','Ruhig soll es sein und gemütlich.',['Ruhe','Modern'],[200,450],1],['🧑‍💼','Kapitalanlegerin','Ich suche vermietete Objekte mit solider Rendite.',['Mieter','Modern'],[300,900],3]];function gI(){const f=PF[ri(0,PF.length-1)],b={id:++id,av:f[0],t:f[1],q:f[2],w:f[3],b:ri(f[4][0],f[4][1])*1000,v:f[5],exp:S.m+ri(3,5),last:''};b.n=rnm();return b}function wm(b,p){return b.w.filter(k=>WI[k][2](p)).length}function dem(i){return Math.min(5,S.I.filter(b=>b.v==i).length)}function ev(b,p){const m=wm(b,p),va=val(p),a=Math.round(Math.min(b.b,va*(.8+.11*m))/1000)*1000;if(b.b<va*.85)return {o:0,t:b.n+': „Zu teuer für mich.“'};if(!m)return {o:0,t:b.n+': „Das ist nicht, was ich suche.“'};return {o:a,t:b.n+(m>1?': „Das passt genau! Ich biete ':': „Interessant. Ich biete ')+eur(a)+'.“'}}function bestB(p,r){let best=null;for(const b of S.I){const e=ev(b,p);if(!e.o||e.o<val(p)*r*.92)continue;if(!best||e.o>best[1])best=[b,e.o]}return best}function hint(){for(const b of S.I){const h=[...S.L,...S.P].find(p=>wm(b,p)>=2);if(h)return '💡 '+b.n+' sucht '+b.w.map(k=>WI[k][1]+' '+WI[k][0]).join(' & ')+'. '+h.st+' '+h.no+' erfüllt beides.'}return ''}function title(){return S.rep<20?'Praktikant':S.rep<40?'Makler':S.rep<60?'Senior-Makler':S.rep<80?'Immobilienprofi':'Makler-König'}function show(bi,pi){const b=S.I.find(x=>x.id==bi),p=own(pi);if(!b||!p)return msg('Wähle ein Objekt aus deinem Portfolio.');if(S.t<=0)return msg('Keine Termine mehr in diesem Monat.');if(S.O.some(o=>o.pid==p.id))return msg('Für dieses Objekt liegt schon ein Angebot vor.');S.t--;const e=ev(b,p);b.last=e.t;if(e.o){S.O.push({pid:p.id,amt:e.o,exp:S.m+1,by:b.n,bid:b.id});log('📩 '+b.n+' bietet '+eur(e.o)+' für '+nm(p)+'.')}else log('🚫 '+e.t);msg(e.t);render()}function pick(i){sel=i;render()}function gen(){const t=TY[ri(0,3)],p={id:++id,v:ri(0,3),ty:t[0],f:t[1],a:ri(t[2],t[3]),c:ri(20,90),exp:S.m+3,rev:0,rn:0,ls:0};Object.assign(p,place(p));p.ask=Math.round(val(p)*rg(.82,1.22)/1000)*1000;p.min=Math.round(p.ask*rg(.84,.97));p.tr=0;return p}
+function init(mo='r',cf=CFG[mo]){
+ S={mode:mo,cf,m:0,cash:cf.cash,debt:0,rate:cf.rate,heat:1,over:0,
+  V:[["Altstadt",4200],["Seeviertel",5600],["Neustadt",3300],["Hafen",2400]].map(([n,p])=>({n,p,t:.002})),
+  L:[],P:[],O:[],I:[],q:0,t:3,sp:0,ac:[],rep:0,ST:mkSt(),R:RV.map(([n,a,s])=>({n,a,s,c:cf.rc,pr:[]})),H:[cf.cash],log:[]};
+ log("Willkommen! Du startest mit "+eur(cf.cash)+". Nach "+(cf.len||'∞')+" Monaten zählt das größte Vermögen.");
+ for(let i=0;i<7;i++)S.L.push(gen());S.L.push(gA());for(let i=0;i<3;i++)S.I.push(gI())}
+
+function buy(i){if(S.over)return;const p=S.L.find(x=>x.id==i),c=p.ask*1.05;
+ if(S.cash<c)return msg("Nicht genug Bargeld (Preis plus 5 % Nebenkosten). Nimm einen Kredit auf.");
+ S.cash-=c;S.L=S.L.filter(x=>x!=p);p.buy=p.ask;p.inv=c;p.b=S.m;S.P.push(p);log("Gekauft: "+nm(p)+" für "+eur(p.ask)+".");render()}
+function gut(i){const p=S.L.find(x=>x.id==i);if(S.cash<400)return msg("Nicht genug Bargeld.");S.cash-=400;p.rev=1;render()}
+function reno(i,k){const p=own(i),r=RN[k],c=r[1]*p.a;if(S.cash<c)return msg("Nicht genug Bargeld für die Renovierung.");
+ S.cash-=c;p.inv+=c;p.rn=r[3];p.g=r[2];p.rk=k;p.tn=null;p.cd=null;p.cost=c;log("Renovierung gestartet: "+nm(p)+" ("+r[0]+", "+r[3]+" Mon.).");render()}
+function sell(i,f){own(i).ls=f;if(!f)S.O=S.O.filter(o=>o.pid!=i);render()}
+function loan(d){if(d>0){if(S.debt+d>400000)return msg("Kreditlimit erreicht: 400.000 €.");S.debt+=d;S.cash+=d}
+ else{const x=Math.min(-d,S.debt,S.cash);S.debt-=x;S.cash-=x}render()}
+
+function event(){const e=S.cf.bad&&Math.random()<S.cf.bad?[1,3,4][ri(0,2)]:ri(0,5),v=S.V[ri(0,3)];
+ if(e==0){S.rate=Math.max(.01,S.rate-.005);log("📉 Leitzins gesenkt: Kredite werden günstiger.")}
+ else if(e==1){S.rate=Math.min(.09,S.rate+.0075);log("📈 Leitzins steigt: Der Markt kühlt ab.")}
+ else if(e==2){v.p*=1.07;v.t+=.004;log("🚇 Neue U-Bahn in "+v.n+": Die Preise steigen.")}
+ else if(e==3){S.V.forEach(x=>x.p*=.92);log("💥 Die Preisblase platzt: alle Viertel −8 %.")}
+ else if(e==4){v.p*=.95;log("🏗️ Lärmproteste in "+v.n+": Die Preise sinken.")}
+ else{S.V.forEach(x=>x.t+=.002);log("🚀 Wirtschaftsboom: Die Nachfrage zieht an.")}}
+
+function finish(t){S.over=1;const pos=rank().findIndex(x=>x.n=="Du")+1;log("🏁 "+t+" Spielende, Platz "+pos+" von 4.")}
+
+function tick(){if(S.over)return;snd([392,523]);S.m++;
+ S.V.forEach(v=>{v.t+=(.002-v.t)*.15+rg(-.002,.002);v.p*=1+v.t+rg(-.008,.008)});
+ S.heat=Math.max(.5,Math.min(1.5,1.2-(S.rate-.04)*9+rg(-.1,.1)));
+ if(Math.random()<.14*S.cf.ev)event();
+ let rt=0,mt=0;
+ S.P.forEach(p=>{
+  if(p.rn){if(--p.rn==0){p.c=Math.min(100,p.c+p.g);if(p.rk==1)p.mod=1;if(p.rk==2)p.lux=1;
+   if(Math.random()<.2){const x=Math.round(p.cost*.15);S.cash-=x;p.inv+=x;log("Bauverzug bei "+nm(p)+": Mehrkosten "+eur(x)+".")}
+   else log("Renovierung fertig: "+nm(p)+".")}}
+  else rt+=tRent(p);
+  mt+=val(p)*.0004});
+ const pv=Math.round(rg(1500,4500)*S.heat*(1+S.rep/200)),it=S.debt*(S.rate+.01)/12;
+ S.cash+=pv+rt-mt-it;
+ log("Bilanz: Provisionen "+eur(pv)+", Mieten "+eur(rt)+", Kosten −"+eur(mt+it)+".");
+ if(S.cash<0){S.debt-=S.cash;S.cash=0;log("⚠️ Dispo: Die Bank gleicht dein Minus mit einem Kredit aus.")}
+ S.O=S.O.filter(o=>o.exp>S.m||(log("Ein Kaufangebot ist verfallen."),false));
+ S.P.forEach(p=>{if(!p.ls||p.rn||S.O.some(o=>o.pid==p.id))return;const r=p.ls,pr=Math.min(.9,Math.max(.02,.55*S.heat*Math.exp(-6*(r-.95))));
+  const bu=bestB(p,r);if(bu){const a=bu[1];S.O.push({pid:p.id,amt:a,exp:S.m+1,by:bu[0].n,bid:bu[0].id});log("📩 Kaufangebot für "+nm(p)+": "+eur(a)+". Antworte im Portfolio.")}});
+ S.L.filter(p=>p.au&&p.exp<=S.m).forEach(p=>{let w={b:p.ask-1};
+  S.R.forEach(r=>{if(Math.random()<.7){const b=Math.round(val(p)*rg(.72,1)*(r.s==2?1.08:r.s==0?.92:1)/1000)*1000;if(b>=p.ask&&b>w.b&&b*1.05<=r.c+150000)w={b,r}}});
+  S.L=S.L.filter(x=>x!=p);
+  if(p.bid>=p.ask&&p.bid>w.b){p.au=0;p.buy=p.bid;p.inv=p.res;p.b=S.m;S.P.push(p);S.rep=Math.min(100,S.rep+4);fx('🔨');S.na=(S.na||0)+1;log("🔨 Auktion gewonnen: "+nm(p)+" für "+eur(p.bid)+".")}
+  else{S.cash+=p.res||0;if(w.r){w.r.c-=w.b*1.05;p.au=0;p.b=S.m;w.r.pr.push(p);log("🔨 "+w.r.n+" ersteigert "+nm(p)+" für "+eur(w.b)+".")}else log("🔨 Auktion ohne Zuschlag: "+nm(p)+".")}});
+ S.L=S.L.filter(p=>p.exp>S.m);
+ for(let i=ri(2,4);i>0;i--)S.L.push(gen());
+ if(Math.random()<.5)S.L.push(gA());S.t=3+(S.rep>=50?1:0);S.I=S.I.filter(b=>b.exp>S.m);for(let i=ri(1,3);i>0;i--){const b=gI();S.I.push(b);log('👤 '+b.n+' sucht '+b.w.map(k=>WI[k][1]+' '+WI[k][0]).join(' & ')+' ('+eur(b.b)+').')}S.V.forEach((x,i)=>x.p*=1+(dem(i)-2)*.002);if(MS[S.q][1]()){S.rep=Math.min(100,S.rep+5);log('🎯 Auftrag erfüllt: '+MS[S.q][0]+' (+5 Ruf)')}S.q=(S.q+1)%MS.length;
+ S.R.forEach(r=>{
+  r.pr.forEach(p=>r.c+=rent(p));r.c+=rg(1500,4500)*S.heat;
+  r.pr=r.pr.filter(p=>{if(S.m-p.b>ri(5,14)&&Math.random()<.4){r.c+=val(p)*rg(.93,1.05);return false}return true});
+  if(r.c<0)r.c+=r.c*(S.rate+.01)/12;
+  if(Math.random()<r.a*S.cf.comp){
+   const o=S.L.filter(p=>!p.au&&p.ask*1.05<=r.c+150000).sort((x,y)=>r.s==0?val(y)/y.ask-val(x)/x.ask:r.s==1?(y.v==1)-(x.v==1)||y.ask-x.ask:Math.random()-.5)[0];
+   if(o){r.c-=o.ask*1.05;o.b=S.m;r.pr.push(o);S.L=S.L.filter(x=>x!=o);log("🏢 "+r.n+" schnappt sich "+nm(o)+" für "+eur(o.ask)+".")}}});
+ S.H.push(nw());S.R.forEach(r=>{if(Math.random()<.3&&S.I.length){const b=S.I.splice(ri(0,S.I.length-1),1)[0];log('🏃 '+r.n+' hat '+b.n+' abgeworben.')}});
+ if(nw()<0)finish("Insolvenz!");else if(S.cf.len&&S.m>=S.cf.len)finish("");
+ render()}
+
+function spark(){const h=S.H,mx=Math.max(...h),mn=Math.min(...h);
+ return '<svg viewBox="0 0 300 60" preserveAspectRatio="none" width="100%" height="70" role="img" aria-label="Vermögensverlauf"><polyline fill="none" stroke="var(--ac)" stroke-width="2" vector-effect="non-scaling-stroke" points="'
+ +h.map((v,i)=>(i/Math.max(1,h.length-1)*300)+","+(58-(v-mn)/(mx-mn||1)*54)).join(" ")+'"/></svg>'}
+
+function render(){
+ live=1;stepCheck();acCheck();const w=nw(),k=rank(),pos=k.findIndex(x=>x.n=="Du")+1;
+ $("h").style.setProperty('--sea',SC[sea()]);$("h").innerHTML=`<svg class="sk" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="${SKY}"/></svg><div class="bar"><div class="st">
+ <div><small>${SE[sea()]} ${date()}, ${({r:'Ranked',k:'Kreativ',h:'Hardcore',s:'Story'})[S.mode]}</small><b>Monat ${S.m}${S.cf.len?' von '+S.cf.len:''}</b></div>
+ <div><small>💶 Bargeld</small><b>${eur(S.cash)}</b></div>
+ <div><small>🏦 Schulden</small><b class="dn">${eur(S.debt)}</b></div>
+ <div class="w"><small>🏆 Vermögen, Platz ${pos}</small><b>${eur(w)}</b></div>
+ <div><small>📈 Leitzins</small><b>${fm(S.rate)}</b></div>
+ <div><small>${title()}</small><b>${S.rep}/100 Ruf</b></div></div>
+ <button onclick="pm()" aria-label="Menü">☰</button> <button class="p" onclick="tick()" ${S.over?"disabled":""}>Nächster Monat</button></div>`;
+ const T=[["b","Büro"],["c","Karte"],["a","Häuser ("+S.L.filter(p=>!p.au).length+")"],["u","Auktionen ("+S.L.filter(p=>p.au).length+")"],["p","Portfolio ("+S.P.length+")"],["v","Vermietung"],["m","Markt"],["k","Rang"],["i","Kunden ("+S.I.length+")"],["g","Minispiele"],["l","📰 Zeitung"]];
+ let h=`<nav>${T.filter(([x])=>SEC.find(s=>s[2].includes(tab))[2].includes(x)).map(([x,l])=>`<button class="${tab==x?"on":""}" onclick="go('${x}')">${IC[x]||''} ${l}</button>`).join("")}</nav>`;
+ if(S.mode=='s'&&S.sp<STEPS.length)h+=storyBox();if(S.over)h+=`<div class="c"><b>Spielende!</b>${S.mode=='r'?'':' (ungewertet)'} Du belegst Platz ${pos} von 4 mit ${eur(w)}. ${S.mode=='r'&&nw()>=0?`<button class="p" onclick="goOn()">Ungewertet weiterspielen</button> `:''}<button class="p" onclick="menu()">Neues Spiel</button></div>`;
+
+ if(tab=="a")h+=`<div class="g">${S.L.filter(p=>!p.au).map(p=>{const v=val(p),d=(v/p.ask-1)*100,tr=p.tr||0;
+  return `<div class="c" style="--vc:${COL[p.v]}">${fc(p)}<b>${nm(p)}</b>
+  <div class="t">${p.st} ${p.no} · ${p.by}, ${p.fl}</div><div class='t'>${p.a} m², noch ${p.exp-S.m} Mon. im Angebot · ${p.ft.join(' · ')}</div>
+  <div>Preis <b>${eur(p.ask)}</b> <span class="t">(${eur(p.ask/p.a)} pro m²)</span></div>
+  <div class="t">${p.rev?"Zustand "+p.c+"/100, Wert "+eur(v):"Zustand ca. "+Math.round(p.c/20)*20+"/100, Wert unbekannt"}</div>
+  ${p.rev?`<div class="${d>=0?"up":"dn"}">${d>=0?"Unter":"Über"} Marktwert: ${Math.abs(d).toFixed(0)} %</div>`:""}
+  <div class="row"><button onclick="gut(${p.id})">Gutachten (400 €)</button><button class="p" onclick="buy(${p.id})">Kaufen</button></div>${tr<2?`<div class="t">Verhandeln</div><div class="row">${[.95,.9,.85].map(f=>`<button onclick="neg(${p.id},${f})">−${Math.round((1-f)*100)} %</button>`).join("")}</div>`:""}</div>`}).join("")||"<p class='t'>Keine Angebote. Spiele den nächsten Monat.</p>"}</div>
+  <p class="t">Beim Kauf fallen 5 % Grunderwerbsteuer an. Die Preise pro m² findest du im Tab Markt.</p>`;
+
+ if(tab=="u")h+=`<div class="g">${S.L.filter(p=>p.au).map(p=>{const v=val(p);
+  return `<div class="c" style="--vc:${COL[p.v]}">${fc(p)}<b>🔨 ${nm(p)}</b>
+  <div class="t">${p.st} ${p.no} · ${p.by}, ${p.fl} · ${p.ft.join(' · ')}</div><div class='t'>${p.a} m², Zwangsversteigerung, Zuschlag beim nächsten Monatswechsel</div>
+  <div>Mindestgebot <b>${eur(p.ask)}</b></div>
+  <div class="t">${p.rev?"Zustand "+p.c+"/100, Wert "+eur(v):"Zustand ca. "+Math.round(p.c/20)*20+"/100, Wert unbekannt"}</div>
+  <div>${p.bid?"Dein Gebot: <b>"+eur(p.bid)+"</b>":"Noch kein Gebot von dir"}</div>
+  <div class="row"><button onclick="gut(${p.id})">Gutachten (400 €)</button></div>
+  <div class="t">Verdeckt bieten, das Gebot plus 5 % Nebenkosten wird reserviert</div>
+  <div class="row">${[1,1.25,1.5,1.75].map(f=>`<button onclick="bid(${p.id},${f})">${eur(Math.round(p.ask*f/1000)*1000)}</button>`).join("")}</div></div>`}).join("")||"<p class='t'>Aktuell keine Auktion. Neue Termine erscheinen mit dem nächsten Monat.</p>"}</div>
+  <p class="t">Der Höchstbietende gewinnt und zahlt sein Gebot. Verlierst du, bekommst du die Reservierung zurück. Die Konkurrenz bietet mit.</p>`;
+ if(tab=="p")h+=`<div class="c"><b>Bank</b> <span class="t">Kreditzins ${fm(S.rate+.01)} pro Jahr, Limit 400.000 €. Ein Minus auf dem Konto wird automatisch als Kredit verbucht.</span>
+  <div class="row"><button onclick="loan(50000)">Kredit aufnehmen (50.000 €)</button><button onclick="loan(-50000)">Kredit tilgen (50.000 €)</button></div></div>
+  <div class="g">${S.P.map(p=>`<div class="c" style="--vc:${COL[p.v]}">${fc(p)}<b>${nm(p)}</b>
+  <div class="t">${p.st} ${p.no} · ${p.by}, ${p.fl} · ${p.ft.join(' · ')}</div><div class='t'>${p.a} m², Zustand ${Math.round(p.c)}/100, gekauft für ${eur(p.buy)}</div>
+  <div>Wert <b>${eur(val(p))}</b>, Miete ${p.tn?eur(p.tn.rent)+' pro Monat':'keine, siehe Tab Vermietung'}</div>
+  ${p.rn?`<div>🔨 Renovierung läuft, noch ${p.rn} Mon.</div>`
+  :p.ls?`<div>Im Verkauf für ${eur(val(p)*p.ls)} (${Math.round(p.ls*100)} % vom Wert)</div>${(o=>o?`<div><b>📩 Kaufangebot von ${o.by||'Interessent'}: ${eur(o.amt)}</b></div><div class="row"><button class="p" onclick="oa(${p.id},1)">Annehmen</button><button onclick="oa(${p.id},2)">Gegenangebot zur Mitte</button><button onclick="oa(${p.id},3)">Ablehnen</button></div>`:"")(S.O.find(x=>x.pid==p.id))}<div class="row"><button onclick="sell(${p.id},0)">Verkauf stoppen</button></div>`
+  :`<div class="t">Renovieren</div><div class="row">${RN.map((r,i)=>`<button onclick="reno(${p.id},${i})">${r[0]} ${eur(r[1]*p.a)}</button>`).join("")}</div>
+  <div class="t">Verkaufen zu Prozent vom Marktwert</div><div class="row">${[.95,1,1.1,1.2].map(f=>`<button onclick="sell(${p.id},${f})">${Math.round(f*100)} %</button>`).join("")}</div>`}</div>`).join("")||"<p class='t'>Noch keine Immobilien. Kaufe etwas im Tab Angebote.</p>"}</div>`;
+
+ if(tab=='c')h+=`<div class='c'><b>🎯 ${MS[S.q][0]}</b> <small>Belohnung: +5 Ruf</small></div><div class='c'>${hint()||'💡 Klicke einen Punkt an, um Details zu sehen.'}</div><div class='c'>${mapSvg()}<p class='t'>Weiß: Angebot · rot: Auktion · farbig: Dein Besitz · grau: Konkurrenz. Klicke einen Punkt an.</p></div>${info()}`;if(tab=='b')h+=homeTab();if(tab=='v')h+=rentTab();if(tab=='g')h+=gamesTab();if(tab=='i')h+=`<div class='c'><b>📅 Termine: ${'●'.repeat(S.t)}${'○'.repeat(3+(S.rep>=50?1:0)-S.t)}</b> <span class='t'>Zeige einem Kunden dein Objekt. Passt mindestens ein Wunsch, gibt es ein Angebot. Angebote findest du im Portfolio.</span></div><div class='g'>${S.I.map(b=>`<div class='c' style='--vc:${COL[b.v]}'><div><span style='font-size:26px'>${b.av}</span> <b>${b.n}</b> <span class='t'>${b.t}</span></div><div style='font-style:italic;margin:6px 0'>„${b.q}“</div><div class='t'>Budget ${eur(b.b)} · noch ${b.exp-S.m} Mon.</div><div class='row'>${b.w.map(k=>`<span class='t'>${WI[k][1]} ${WI[k][0]}</span>`).join(' ')}</div>${b.last?`<div class='t'>${b.last}</div>`:''}<div class='row'><select id='s${b.id}'>${S.P.map(p=>`<option value='${p.id}'>${nm(p)} · ${eur(val(p))}</option>`).join('')}</select><button class='p' onclick='show(${b.id},$("s${b.id}").value)'>Zeigen</button></div></div>`).join('')||`<p class='t'>Gerade keine Kunden.</p>`}</div>`;if(tab=="m")h+=`<div class="c"><b>${S.heat>1.1?"Verkäufermarkt 🔥":S.heat<.85?"Käufermarkt ❄️":"Ausgeglichener Markt"}</b> <span class="t">Nachfrage-Index ${S.heat.toFixed(2).replace(".",",")}</span>
+  <div class="sc"><table><tr><th>Viertel<th>Preis pro m²<th>Trend pro Monat<th>Nachfrage</tr>${S.V.map((v,i)=>`<tr><td style="border-left:6px solid ${COL[i]}">${v.n}<td>${eur(v.p)}<td class="${v.t>=0?"up":"dn"}">${fm(v.t)}<td>${'●'.repeat(dem(i))}${'○'.repeat(5-dem(i))}</tr>`).join("")}</table></div>
+  <p class="t">Hohe Zinsen dämpfen die Nachfrage, dann verkaufen sich Objekte langsamer. Renovieren lohnt sich vor allem in teuren Vierteln.</p></div>`;
+
+ if(tab=="k")h+=`<div class="c"><b>Rangliste</b><div class="sc"><table><tr><th>Platz<th>Makler<th>Vermögen<th>Objekte</tr>${k.map((x,i)=>`<tr><td>${i+1}<td>${x.n=="Du"?"<b>Du</b>":x.n}<td>${eur(x.w)}<td>${x.o}</tr>`).join("")}</table></div></div>
+  <div class="c"><b>Dein Vermögen</b>${chart()}</div>
+  <p class="t">Müller jagt Schnäppchen, Schmidt liebt das Seeviertel, Kaiser kauft aggressiv alles. Gute Objekte sind schnell weg. Dein Ruf steigt durch Einigungen, Gewinnverkäufe und gewonnene Auktionen. Er bringt mehr Provision und bessere Verhandlungen.</p>`;
+
+ if(tab=="l")h+=`<div class="c">${S.log.map(x=>`<div class="lg">${x}</div>`).join("")}
+  <p><button onclick="this.dataset.s?menu():(this.dataset.s=1,this.textContent='Wirklich neu starten?')">Neues Spiel</button></p></div>`;
+
+ $("m").innerHTML=h;bnav();
+ try{localStorage.setItem("makler-imperium",JSON.stringify({S,id}))}catch(e){}}
+
+function load(){try{const d=JSON.parse(localStorage.getItem("makler-imperium"));if(d&&d.S&&d.S.I&&d.S.cf&&!d.S.over){S=d.S;id=d.id;S.O=S.O||[];S.rep=S.rep||0;return 1}}catch(e){}return 0}
+if(load())render();else menu();
+</script>
+</body>
+</html>

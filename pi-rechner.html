@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pi-Rechner</title>
+<meta name="claude:search" content="Pi-Rechner: Berechnet die Kreiszahl Pi auf eine einstellbare Anzahl von Nachkommastellen (bis 50.000) mit der Machin-Formel. Per Regler oder Zahlenfeld einstellen, Ergebnis kopieren. Schlicht gestaltet, hell und dunkel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#6b6b66;--card:#fff;--line:#dcdcd4;--acc:#2f5fd0;--accfg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ececE6;--muted:#9a9a92;--card:#212120;--line:#3a3a37;--acc:#6f95f0;--accfg:#10141f}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ececE6;--muted:#9a9a92;--card:#212120;--line:#3a3a37;--acc:#6f95f0;--accfg:#10141f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:.2em 0}
+p.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}
+input[type=number]{width:110px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:1rem}
+button{padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:var(--accfg);font-size:1rem;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.info{color:var(--muted);font-size:.9rem;margin:12px 0 8px}
+#out{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:50vh;overflow:auto;white-space:pre-wrap}
+.warn{color:var(--muted);font-size:.85rem;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>π-Rechner</h1>
+<p class="sub">Berechnet Pi auf bis zu 1.000.000 Nachkommastellen (Chudnovsky-Algorithmus mit Binary Splitting, exakt mit BigInt).</p>
+<div class="card">
+  <label for="n">Nachkommastellen</label>
+  <div class="row">
+    <input type="range" id="r" min="1" max="100000" value="100">
+    <input type="number" id="n" min="1" max="1000000" value="100">
+  </div>
+  <div class="warn">Regler bis 100.000, im Zahlenfeld bis 1.000.000. Ab etwa 200.000 Stellen kann es mehrere Sekunden dauern, die Seite reagiert dann kurz nicht.</div>
+  <div class="row" style="margin-top:14px">
+    <button id="go">Berechnen</button>
+    <button id="cp" class="sec" disabled>Kopieren</button>
+  </div>
+  <div class="info" id="info">Noch nichts berechnet.</div>
+  <div id="out" aria-live="polite"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const r=$('r'),n=$('n'),out=$('out'),info=$('info'),go=$('go'),cp=$('cp');
+const MAX=1000000;
+function clamp(v){v=parseInt(v,10);if(isNaN(v)||v<1)v=1;return Math.min(v,MAX)}
+r.addEventListener('input',()=>{n.value=r.value});
+n.addEventListener('input',()=>{const v=clamp(n.value);r.value=Math.min(v,+r.max)});
+n.addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+
+// Chudnovsky-Algorithmus mit Binary Splitting
+const C3_24=10939058860032000n; // 640320^3 / 24
+function bs(a,b){
+  if(b-a===1){
+    if(a===0){return [1n,1n,13591409n]}
+    const A=BigInt(a);
+    const P=(6n*A-5n)*(2n*A-1n)*(6n*A-1n);
+    const Q=A*A*A*C3_24;
+    let T=P*(13591409n+545140134n*A);
+    if(a&1)T=-T;
+    return [P,Q,T];
+  }
+  const m=(a+b)>>1;
+  const [P1,Q1,T1]=bs(a,m),[P2,Q2,T2]=bs(m,b);
+  return [P1*P2,Q1*Q2,T1*Q2+P1*T2];
+}
+function bitlen(n){return n.toString(16).length*4}
+function isqrt(n){
+  if(n<(1n<<52n))return BigInt(Math.floor(Math.sqrt(Number(n))));
+  const s=BigInt(bitlen(n)>>2);
+  let x=isqrt(n>>(2n*s))<<s;
+  x=(x+n/x)>>1n;
+  while(x*x>n)x--;
+  while((x+1n)*(x+1n)<=n)x++;
+  return x;
+}
+function computePi(digits){
+  const guard=10;
+  const one=10n**BigInt(digits+guard);
+  const N=Math.floor(digits/14.18)+2;
+  const [,Q,T]=bs(0,N);
+  const sqrtC=isqrt(10005n*one*one);
+  const pi=Q*426880n*sqrtC/T;
+  const s=pi.toString();
+  return s[0]+'.'+s.slice(1,digits+1);
+}
+let last='';
+function start(){
+  const d=clamp(n.value);n.value=d;r.value=Math.min(d,+r.max);
+  go.disabled=true;cp.disabled=true;
+  info.textContent='Berechne …';out.textContent='';
+  setTimeout(()=>{
+    const t0=performance.now();
+    last=computePi(d);
+    const ms=Math.round(performance.now()-t0);
+    out.textContent=last;
+    info.textContent=d.toLocaleString('de-DE')+' Nachkommastellen in '+ms.toLocaleString('de-DE')+' ms berechnet.';
+    go.disabled=false;cp.disabled=false;
+  },30);
+}
+go.addEventListener('click',start);
+cp.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(last);cp.textContent='Kopiert ✓'}
+  catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents(out);s.removeAllRanges();s.addRange(rg);cp.textContent='Markiert – bitte kopieren'}
+  setTimeout(()=>cp.textContent='Kopieren',1800);
+});
+start();
+</script>
+</body>
+</html>
