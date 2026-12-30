@@ -5,99 +5,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<title>noobstonegamermc – Spiele und Werkzeuge</title>
+<title>nsgm – Werkzeuge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
 <style>
-:root{color-scheme:light;--bg:#eef0ea;--block:#fff;--kante:#2a2e27;--text:#1d211c;--leise:#50564d;--gras:#4c8f2f;--erde:#7a5234}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1e2024;--block:#2c2f35;--kante:#08090b;--text:#f0f1ec;--leise:#b9bdb4;--gras:#6fb846;--erde:#5e4029}}
+:root{color-scheme:light;--bg:#f6f7f9;--ink:#152036;--soft:#576074;--line:#d5d9e2;--accent:#1e5a66;--faint:#8d96a8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1521;--ink:#e7eaf1;--soft:#9ba4b6;--line:#253049;--accent:#84bcc6;--faint:#667189}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Instrument Sans",system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
-a:focus-visible,button:focus-visible{outline:3px solid var(--gras);outline-offset:2px}
-.breit{max-width:62rem;margin:auto;padding-inline:1rem}
-.oben{position:sticky;top:0;z-index:2;background:var(--block);border-bottom:4px solid var(--kante);padding-top:env(safe-area-inset-top)}
-.oben .breit{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;padding-block:.6rem}
-.marke{font-weight:900;margin-right:auto}
-nav{display:flex;gap:1rem;font-weight:600}
-.hero{padding-block:3.5rem 3rem}
-h1{font-size:clamp(2rem,8vw,3.5rem);line-height:1.1;font-weight:900;margin:0 0 1rem;max-width:16ch}
-.hero p{font-size:1.15rem;color:var(--leise);max-width:34rem}
-.knopf{display:inline-block;padding:.6rem 1.2rem;background:#3f7d26;color:#fff;font-weight:700;border:4px solid var(--kante)}
-.boden{height:48px;background:linear-gradient(var(--gras) 14px,#0000 14px),conic-gradient(#0003 25%,#0000 0 50%,#fff1 0 75%,#0000 0) 0 0/24px 24px,var(--erde)}
-section{padding-top:2.5rem;scroll-margin-top:4rem}
-h2{font-size:1.75rem;margin:0 0 1rem}
-.raster{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr))}
-.karte{background:var(--block);border:4px solid var(--kante)}
-.karte:hover{border-color:var(--gras)}
-.bild{height:7.5rem;display:grid;place-items:center;font-size:3.5rem;color:#fff;background:conic-gradient(#0002 25%,#0000 0 50%,#fff2 0 75%,#0000 0) 0 0/32px 32px,var(--c)}
-.info{padding:.9rem 1rem 1.1rem}
-.info h3{margin:0;font-size:1.2rem}
-.info p{margin:.25rem 0 0;color:var(--leise)}
-footer{margin-top:3rem;border-top:4px solid var(--kante);padding-block:1.5rem calc(1.5rem + env(safe-area-inset-bottom));color:var(--leise)}
-#fenster{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--block);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,.marke,.pi{font-family:Newsreader,Georgia,serif}
+.wrap{max-width:56rem;margin:auto;padding-inline:1.5rem}
+header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-block:calc(1.25rem + env(safe-area-inset-top)) 1.25rem;border-bottom:1px solid var(--line)}
+.marke{font-size:1.5rem}
+nav{display:flex;gap:1.5rem;color:var(--soft)}
+h1{font-size:clamp(2.6rem,10vw,5rem);font-weight:300;line-height:1.04;letter-spacing:-.015em;margin:5rem 0 1.5rem;max-width:12ch}
+.lead{font-size:1.15rem;color:var(--soft);max-width:30rem}
+.pi{height:3.4em;overflow:hidden;word-break:break-all;color:var(--faint);letter-spacing:.14em;margin:3.5rem 0 1rem;line-height:1.7}
+section{padding-top:4rem;scroll-margin-top:1rem}
+h2{font-weight:400;font-size:1.9rem;margin:0 0 1.25rem}
+.zeile{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;padding:1.4rem 0;border-top:1px solid var(--line)}
+.zeile:last-child{border-bottom:1px solid var(--line)}
+h3{font-weight:400;font-size:1.45rem;margin:0;line-height:1.3}
+.zeile p{margin:.25rem 0 0;color:var(--soft);max-width:32rem}
+.zeile span{color:var(--accent);font-weight:500;font-size:.9rem}
+.zeile:hover h3{color:var(--accent)}
+.werte{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-top:2rem}
+.werte h3{font-size:1.15rem}
+.werte p{margin:.25rem 0 0;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;margin-top:5rem;padding-block:1.25rem calc(1.25rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--soft);font-size:.9rem}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+#tuer{color:var(--faint);padding:.5rem .75rem}
+#fenster{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #fenster[hidden]{display:none}
-.leiste{display:flex;gap:.75rem;align-items:center;padding:.5rem .75rem;border-bottom:4px solid var(--kante)}
-.leiste b{margin-right:auto}
-.leiste button{font:inherit;color:inherit;background:var(--bg);border:3px solid var(--kante);padding:.2rem .7rem}
+.leiste{display:flex;gap:1rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
+.leiste b{margin-right:auto;font-weight:500}
+.leiste a,.leiste button{color:var(--accent);padding:0}
 iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
-<header class="oben"><div class="breit">
-  <a class="marke" href="#start">🟩 noobstonegamermc</a>
-  <nav><a href="#spiele">Spiele</a><a href="#werkzeuge">Werkzeuge</a><a href="#ueber">Über</a></nav>
+<header><div class="wrap">
+  <a class="marke" href="#start">nsgm</a>
+  <nav><a href="#werkzeuge">Werkzeuge</a><a href="#ueber">Über</a></nav>
 </div></header>
-<main>
-  <div class="breit hero" id="start">
-    <h1>Spiele und Werkzeuge direkt im Browser</h1>
-    <p>Projekte von noobstonegamermc. Öffnen und loslegen, ganz ohne Anmeldung.</p>
-    <a class="knopf" href="#spiele">Spiele ansehen</a>
+<main class="wrap">
+  <div id="start">
+    <h1>Kleine Werkzeuge, sorgfältig gebaut.</h1>
+    <p class="lead">Rechnen, schreiben und planen, direkt im Browser.</p>
+    <p class="pi" aria-hidden="true">3,14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196</p>
   </div>
-  <div class="boden"></div>
-  <div class="breit">
-    <section id="spiele"><h2>Spiele</h2><div class="raster" id="s"></div></section>
-    <section id="werkzeuge"><h2>Werkzeuge</h2><div class="raster" id="w"></div></section>
-    <section id="ueber"><h2>Über diese Seite</h2>
-      <p>noobstonegamermc ist ein Deckname. Hier liegen kleine Projekte zum Spielen, Rechnen und Schreiben. Jedes ist eine eigene Seite, die in deinem Browser läuft.</p>
-    </section>
-  </div>
+  <section id="werkzeuge"><h2>Werkzeuge</h2><div id="w"></div></section>
+  <section id="ueber"><h2>Über</h2>
+    <p class="lead">Diese Seite wird unter einem Pseudonym geführt. Jedes Werkzeug ist eine eigenständige Seite.</p>
+    <div class="werte">
+      <div><h3>Ohne Anmeldung</h3><p>Öffnen genügt, ein Konto braucht es nicht.</p></div>
+      <div><h3>Ohne Werbung</h3><p>Keine Anzeigen und keine Banner.</p></div>
+      <div><h3>Im Browser</h3><p>Gerechnet wird auf dem eigenen Gerät.</p></div>
+    </div>
+  </section>
+  <section id="archiv" hidden><h2>Archiv</h2><div id="g"></div></section>
 </main>
-<footer><div class="breit">© 2026 noobstonegamermc</div></footer>
+<footer><div class="wrap"><span>© 2026 noobstonegamermc</span><button id="tuer">π</button></div></footer>
 <div id="fenster" hidden>
-  <div class="leiste"><button id="zurueck">Zurück</button><b id="titel"></b><a id="direkt">Vollbild öffnen</a></div>
+  <div class="leiste"><button id="zurueck">Zurück</button><b id="titel"></b><a id="direkt">Direkt öffnen</a></div>
 </div>
 <script>
 /* NEUES MODUL: HTML-Datei neben diese index.html legen und eine Zeile ergänzen.
-   gruppe "s" = Spiele, "w" = Werkzeuge. datei = in der Seite, url = externer Link. */
+   ort "w" = sichtbar unter Werkzeuge, "g" = verstecktes Archiv.
+   Archiv öffnen: unten 3x auf π tippen oder #archiv an die Adresse hängen. */
 const MODULE = [
-  {gruppe:"s", datei:"raptor-flight.html", name:"Raptor Flight", icon:"✈️", farbe:"#2f6db5", text:"Flugsimulator für Joystick mit Raketen, Flares und Tutorial."},
-  {gruppe:"s", datei:"schach-coach.html", name:"Schach mit Coach", icon:"♞", farbe:"#6b4f3a", text:"Gegen den Computer spielen und Eröffnungen trainieren."},
-  {gruppe:"s", datei:"kreuzfahrt-manager.html", name:"Kreuzfahrt-Manager", icon:"🚢", farbe:"#0f7c86", text:"Schiffe bestellen, Routen planen, Preise und Personal festlegen."},
-  {gruppe:"s", datei:"makler-imperium.html", name:"Makler-Imperium", icon:"🏘️", farbe:"#a4572b", text:"Immobilien kaufen, verhandeln, vermieten und finanzieren."},
-  {gruppe:"s", datei:"skill-marathon.html", name:"Skill-Marathon", icon:"🎮", farbe:"#4b7f2a", text:"Neon Dash mit 40 Leveln und weitere Geschicklichkeitsspiele."},
-  {gruppe:"w", datei:"pi-rechner.html", name:"Pi-Rechner", icon:"π", farbe:"#5a4a9c", text:"Berechnet Pi auf bis zu 1.000.000 Nachkommastellen."},
-  {gruppe:"w", datei:"sr-sonderbericht.html", name:"SR-Sonderbericht", icon:"📝", farbe:"#9c2f2f", text:"Inoffizielle Schreibhilfe für Schiedsrichter-Sonderberichte."},
-  {gruppe:"w", url:"https://noobstonegamermc.github.io/juisthelper/", name:"Juist-Helper", icon:"🏝️", farbe:"#96741f", text:"Öffnet die Juist-Seite."},
+  {ort:"w", datei:"pi-rechner.html", name:"Pi-Rechner", text:"Berechnet die Kreiszahl auf bis zu eine Million Nachkommastellen."},
+  {ort:"w", datei:"sr-sonderbericht.html", name:"SR-Sonderbericht", text:"Führt Schritt für Schritt durch den Sonderbericht. Inoffizieller Entwurf."},
+  {ort:"w", url:"https://noobstonegamermc.github.io/juisthelper/", name:"Juist-Helper", text:"Begleiter für die Insel Juist. Externe Seite."},
+  {ort:"g", datei:"schach-coach.html", name:"Schach mit Coach", text:"Partien und Eröffnungstraining."},
+  {ort:"g", datei:"raptor-flight.html", name:"Raptor Flight", text:"Flugsimulator für Joystick."},
+  {ort:"g", datei:"kreuzfahrt-manager.html", name:"Kreuzfahrt-Manager", text:"Flotte, Routen und Personal."},
+  {ort:"g", datei:"makler-imperium.html", name:"Makler-Imperium", text:"Kaufen, verhandeln, vermieten."},
+  {ort:"g", datei:"skill-marathon.html", name:"Skill-Marathon", text:"Geschicklichkeit in 40 Leveln und mehr."},
 ];
 
 const $ = id => document.getElementById(id);
-let intern = false;
+let intern = false, taps = 0, timer;
 
 for (const m of MODULE) {
   const a = document.createElement("a");
-  a.className = "karte";
+  a.className = "zeile";
   a.href = m.url || "#m-" + m.datei;
   a.onclick = () => { intern = true; };
-  a.innerHTML = `<div class="bild" style="--c:${m.farbe}" aria-hidden="true">${m.icon}</div><div class="info"><h3>${m.name}</h3><p>${m.text}</p></div>`;
-  $(m.gruppe).append(a);
+  a.innerHTML = `<div><h3>${m.name}</h3><p>${m.text}</p></div><span>Öffnen</span>`;
+  $(m.ort).append(a);
 }
 
 function zeigen() {
   $("fenster").querySelector("iframe")?.remove();
-  const m = MODULE.find(x => x.datei && location.hash === "#m-" + x.datei);
+  const h = location.hash;
+  const m = MODULE.find(x => x.datei && h === "#m-" + x.datei);
   $("fenster").hidden = !m;
   document.documentElement.style.overflow = m ? "hidden" : "";
-  if (!m) return;
+  if (!m) {
+    $("archiv").hidden = h !== "#archiv";
+    if (h === "#archiv") $("archiv").scrollIntoView();
+    return;
+  }
   $("titel").textContent = m.name;
   $("direkt").href = m.datei;
   const f = document.createElement("iframe");
@@ -108,6 +119,11 @@ function zeigen() {
   $("fenster").append(f);
 }
 
+$("tuer").onclick = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => taps = 0, 1200);
+  if (++taps === 3) { taps = 0; location.hash = "archiv"; }
+};
 $("zurueck").onclick = () => {
   if (intern) history.back();
   else { history.replaceState(null, "", location.pathname); zeigen(); }
