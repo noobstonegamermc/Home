@@ -6,43 +6,35 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>nsgm – Werkzeuge</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f6f7f9;--ink:#152036;--soft:#576074;--line:#d5d9e2;--accent:#1e5a66;--faint:#8d96a8}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1521;--ink:#e7eaf1;--soft:#9ba4b6;--line:#253049;--accent:#84bcc6;--faint:#667189}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Instrument Sans",system-ui,sans-serif}
-a{color:inherit;text-decoration:none}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-h1,h2,h3,.marke,.pi{font-family:Newsreader,Georgia,serif}
-.wrap{max-width:56rem;margin:auto;padding-inline:1.5rem}
-header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-block:calc(1.25rem + env(safe-area-inset-top)) 1.25rem;border-bottom:1px solid var(--line)}
-.marke{font-size:1.5rem}
-nav{display:flex;gap:1.5rem;color:var(--soft)}
-h1{font-size:clamp(2.6rem,10vw,5rem);font-weight:300;line-height:1.04;letter-spacing:-.015em;margin:5rem 0 1.5rem;max-width:12ch}
-.lead{font-size:1.15rem;color:var(--soft);max-width:30rem}
-.pi{height:3.4em;overflow:hidden;word-break:break-all;color:var(--faint);letter-spacing:.14em;margin:3.5rem 0 1rem;line-height:1.7}
-section{padding-top:4rem;scroll-margin-top:1rem}
-h2{font-weight:400;font-size:1.9rem;margin:0 0 1.25rem}
-.zeile{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;padding:1.4rem 0;border-top:1px solid var(--line)}
-.zeile:last-child{border-bottom:1px solid var(--line)}
-h3{font-weight:400;font-size:1.45rem;margin:0;line-height:1.3}
-.zeile p{margin:.25rem 0 0;color:var(--soft);max-width:32rem}
-.zeile span{color:var(--accent);font-weight:500;font-size:.9rem}
-.zeile:hover h3{color:var(--accent)}
-.werte{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-top:2rem}
-.werte h3{font-size:1.15rem}
-.werte p{margin:.25rem 0 0;color:var(--soft)}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;margin-top:5rem;padding-block:1.25rem calc(1.25rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--soft);font-size:.9rem}
+:root{color-scheme:light;--bg:#eef2fb;--card:#ffffff;--ink:#141a33;--soft:#545e7d;--line:#d9dfef;--accent:#4338ca;--faint:#8a93ad}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1022;--card:#151b35;--ink:#eef0fb;--soft:#a3abc9;--line:#272f52;--accent:#a5b4fc;--faint:#6b749a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,.marke{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:66rem;margin:auto;padding-inline:1.25rem}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:calc(1rem + env(safe-area-inset-top)) 1rem}
+.marke{font-size:1.6rem;font-weight:700}nav{display:flex;gap:1.5rem;color:var(--soft)}nav a:hover{color:var(--accent)}
+#start{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;padding-block:3rem}
+h1{font-size:clamp(2.6rem,7vw,4.8rem);line-height:1.02;margin:0 0 1.25rem;font-weight:700}
+.lead{font-size:1.15rem;color:var(--soft);max-width:30rem}
+#spirale{width:100%;max-width:24rem;justify-self:center}
+@media(max-width:40rem){#start{grid-template-columns:1fr}}
+section{padding-top:3rem;scroll-margin-top:1rem}h2{font-size:2rem;margin:0 0 1.25rem}
+#w,#g{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}
+.zeile{display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;padding:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;border-top:6px solid hsl(var(--h) 75% 60%);transition:transform .2s,box-shadow .2s}
+.zeile:hover{transform:translateY(-3px);box-shadow:0 14px 30px hsl(var(--h) 60% 40%/.22)}
+h3{font-size:1.4rem;margin:0;line-height:1.25}.zeile p{margin:.4rem 0 0;color:var(--soft)}.zeile span{color:var(--accent);font-weight:500}
+.werte{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-top:2rem}.werte h3{font-size:1.15rem}.werte p{margin:.25rem 0 0;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;margin-top:4rem;padding-block:1.25rem calc(1.25rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--soft);font-size:.9rem}
 #tuer{color:var(--faint);padding:.5rem .75rem}
-#fenster{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#fenster[hidden]{display:none}
-.leiste{display:flex;gap:1rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
-.leiste b{margin-right:auto;font-weight:500}
-.leiste a,.leiste button{color:var(--accent);padding:0}
-iframe{flex:1;width:100%;border:0;background:#fff}
+#fenster{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#fenster[hidden]{display:none}
+.leiste{display:flex;gap:1rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}.leiste b{margin-right:auto;font-weight:500}.leiste a,.leiste button{color:var(--accent);padding:0}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -51,11 +43,10 @@ iframe{flex:1;width:100%;border:0;background:#fff}
   <nav><a href="#werkzeuge">Werkzeuge</a><a href="#ueber">Über</a></nav>
 </div></header>
 <main class="wrap">
-  <div id="start">
+  <div id="start"><div>
     <h1>Kleine Werkzeuge, sorgfältig gebaut.</h1>
     <p class="lead">Rechnen, schreiben und planen, direkt im Browser.</p>
-    <p class="pi" aria-hidden="true">3,14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196</p>
-  </div>
+  </div><svg id="spirale" viewBox="-110 -110 220 220" aria-hidden="true"></svg></div>
   <section id="werkzeuge"><h2>Werkzeuge</h2><div id="w"></div></section>
   <section id="ueber"><h2>Über</h2>
     <p class="lead">Diese Seite wird unter einem Pseudonym geführt. Jedes Werkzeug ist eine eigenständige Seite.</p>
@@ -79,6 +70,9 @@ const MODULE = [
   {ort:"w", datei:"pi-rechner.html", name:"Pi-Rechner", text:"Berechnet die Kreiszahl auf bis zu eine Million Nachkommastellen."},
   {ort:"w", datei:"sr-sonderbericht.html", name:"SR-Sonderbericht", text:"Führt Schritt für Schritt durch den Sonderbericht. Inoffizieller Entwurf."},
   {ort:"w", url:"https://noobstonegamermc.github.io/juisthelper/", name:"Juist-Helper", text:"Begleiter für die Insel Juist. Externe Seite."},
+  {ort:"w", datei:"qr-code.html", name:"QR-Code", text:"Macht aus Text oder Links einen QR-Code zum Speichern."},
+  {ort:"w", datei:"bild-verkleinern.html", name:"Bild verkleinern", text:"Verkleinert Fotos, ohne sie hochzuladen."},
+  {ort:"w", datei:"entscheidungsrad.html", name:"Entscheidungsrad", text:"Optionen eintragen, drehen, fertig."},
   {ort:"g", datei:"schach-coach.html", name:"Schach mit Coach", text:"Partien und Eröffnungstraining."},
   {ort:"g", datei:"raptor-flight.html", name:"Raptor Flight", text:"Flugsimulator für Joystick."},
   {ort:"g", datei:"kreuzfahrt-manager.html", name:"Kreuzfahrt-Manager", text:"Flotte, Routen und Personal."},
@@ -87,11 +81,20 @@ const MODULE = [
 ];
 
 const $ = id => document.getElementById(id);
+
+// Pi-Spirale: jeder Punkt ist eine Ziffer, die Farbe zeigt welche
+const PI = "31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091";
+$("spirale").innerHTML = [...PI].map((z, i) => {
+  const r = 6.3 * Math.sqrt(i + .5), w = i * 2.39996;
+  return `<circle cx="${r * Math.cos(w)}" cy="${r * Math.sin(w)}" r="${1.6 + z * .28}" fill="hsl(${z * 36} 72% 62%)"/>`;
+}).join("");
 let intern = false, taps = 0, timer;
 
+let farbe = 0;
 for (const m of MODULE) {
   const a = document.createElement("a");
   a.className = "zeile";
+  a.style.setProperty("--h", (230 + 47 * farbe++) % 360);
   a.href = m.url || "#m-" + m.datei;
   a.onclick = () => { intern = true; };
   a.innerHTML = `<div><h3>${m.name}</h3><p>${m.text}</p></div><span>Öffnen</span>`;
