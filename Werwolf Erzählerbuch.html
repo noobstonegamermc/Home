@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Werwolf Erzählerbuch</title>
+<meta name="claude:search" content="Eine Spielleiter-App für Werwolf mit 5 bis 30 Personen. Man wählt die Rollenverteilung, zeigt jedem seine Karte, führt durch Nacht und Tag und bekommt eine passende Geschichte zum Vorlesen.">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e8edf4;--fg:#172238;--card:#f8fafd;--line:#b7c3d8;--acc:#8c2f39;--on:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151c2e;--fg:#e6e9f2;--card:#1e2740;--line:#3c4a6e;--acc:#e3b552;--on:#17130a}}
+body.nacht{color-scheme:dark;--bg:#0c1024;--fg:#dfe4f7;--card:#171d3a;--line:#353f70;--acc:#e3b552;--on:#17130a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 Alegreya,Georgia,serif;transition:background .6s}
+main{max-width:620px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:'Grenze Gotisch',Georgia,serif;line-height:1.1;margin:.4em 0}
+h1{font-size:2.6rem}h2{font-size:1.7rem}
+textarea,select{width:100%;font:inherit;padding:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+button{min-height:44px;font:inherit;font-weight:700;padding:10px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);cursor:pointer}
+button.go{width:100%;background:var(--acc);color:var(--on);border:0;margin-top:16px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin:16px 0}
+.big{text-align:center}.big .ico{font-size:5rem;line-height:1.2}
+.story{font-style:italic;font-size:1.2rem;white-space:pre-line}
+.tot{opacity:.5;text-decoration:line-through}.err{color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;font-weight:400;line-height:1.3}
+.tile.on{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 2px var(--acc)}
+.tile .ico{font-size:1.8rem;display:block}.tile small{display:block;font-size:.8rem;opacity:.8}
+.tabs[hidden]{display:none}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chips button{border-radius:99px;font-weight:400}
+.add{display:flex;gap:8px}input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}.bar .go{margin-top:4px}
+progress{width:100%;height:6px;accent-color:var(--acc)}
+.sky{display:block;width:100%;border-radius:16px}
+details{margin:20px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const R={wolf:['Werwolf','Wählt mit dem Rudel nachts ein Opfer.'],alpha:['Alpha-Wolf','Werwolf, der zweimal im Spiel ein zweites Opfer wählen darf.'],wechsel:['Wechselwolf','Entscheidet am Anfang: Werwolf oder Dorf.'],seher:['Seherin','Sieht jede Nacht eine Karte.'],hexe:['Hexe','Kann einmal heilen und einmal töten.'],jaeger:['Jäger','Reißt beim Tod eine Person mit.'],amor:['Amor','Verliebt zwei, die gemeinsam sterben.'],schutz:['Wächter (Engel)','Schützt nachts eine Person vor den Wölfen.'],dieb:['Dieb','Tauscht in der ersten Nacht seine Karte.'],blinzel:['Blinzelmädchen','Darf bei den Wölfen blinzeln.'],bombe:['Bombe','Beim Tod sterben die Nachbarn links und rechts.'],zwilling:['Zwilling','Die Zwillinge kennen sich und sterben gemeinsam.'],rot:['Rotkäppchen','Sicher vor Wölfen, solange der Jäger lebt.'],penner:['Penner','Übernachtet bei jemandem. Stirbt nur, wenn der Wirt stirbt.'],eich:['Kackendes Eichhörnchen','Nimmt einer Person das Rederecht bei der Abstimmung.'],kind:['Wildes Kind','Wird zum Werwolf, wenn sein Vorbild stirbt.'],titan:['Titan','Übersteht den ersten Angriff der Wölfe.'],dorf:['Dorfbewohner','Hat keine Fähigkeit.']};
+const T={sw:{t:'Star-Wars-DLC (Fan-Version)',i:'Eine weit entfernte Galaxis. Auf der letzten Rebellenbasis haben sich Stormtrooper unter die Crew gemischt.',m:['Die Alarmsirene weckt die Basis.','Zwei Sonnen gehen über dem Hangar auf.'],d:['{n} wurde von Blasterfeuer getroffen.','Im Hangar liegt nur noch die Ausrüstung von {n}.'],q:'Alle melden sich zum Appell.',h:'Der Rebellenrat verbannt {n}.',w:'Der Imperiale Marsch hallt durch die Basis. Das Imperium siegt.',v:'Die Basis ist frei. Die Macht war mit euch.'},"dorf": {"t": "Nebeldorf", "i": "Tief im Schwarzen Wald liegt das Dorf Rabenfurt.\nSeit Tagen weicht der Nebel nicht. Nachts heult es zwischen den Häusern.\nDie alte Kräuterfrau flüstert: Die Wölfe sitzen längst mit am Tisch.\nSeht euch gut an. Einer von euch lügt.", "a": ["Die Sonne sinkt. Überall klappern die Riegel.", "Der Mond steht groß über dem Kirchturm.", "Die letzte Kerze flackert."], "m": ["Der Hahn kräht heiser über die Dächer.", "Bleiches Licht kriecht durch die Gassen.", "Die Glocke schlägt, doch niemand zieht am Seil."], "d": ["Am Brunnen liegt nur noch der Schal von {n}.", "Die Tür von {n} hängt schief. Das Bett ist leer.", "Am Waldrand qualmt die Laterne von {n}."], "q": "Ein Wunder: Niemand fehlt.", "h": "Mit Fackeln zieht das Dorf vor das Haus von {n}.", "w": "Aus jedem Haus heult es. Rabenfurt gehört den Wölfen.", "v": "Der Nebel reißt auf. Rabenfurt ist frei!"}, "pirat": {"t": "Piratenschiff", "i": "Seit neun Tagen liegt die Schwarze Möwe in der Flaute.\nIn der letzten Schatzkiste lag kein Gold, nur ein Wolfszahn.\nSeitdem kratzen nachts Krallen über die Planken.\nKein Land in Sicht. Kein Entkommen.", "a": ["Die Laternen schaukeln, das Holz ächzt.", "Schwarz liegt die See.", "Der Mond malt Silber aufs Wasser."], "m": ["Die Schiffsglocke weckt die Mannschaft.", "Graues Licht fällt auf nasse Planken.", "Eine Möwe schreit, als wüsste sie Bescheid."], "d": ["Die Hängematte von {n} ist zerfetzt.", "Nur der Hut von {n} treibt noch im Wasser.", "Die Spuren von {n} enden mitten an Deck."], "q": "Beim Appell antworten alle.", "h": "{n} muss über die Planke. Unten warten die Haie.", "w": "Die Bestien übernehmen das Steuer. Das Schiff kehrt nie zurück.", "v": "Der Fluch ist gebrochen. Endlich kommt Wind auf!"}, "raum": {"t": "Raumstation", "i": "Station Selene, weit draußen im All.\nAus einer Gesteinsprobe ist etwas geschlüpft.\nEs kann jede Gestalt annehmen. Auch deine.\nDas Rettungsschiff kommt erst in elf Wochen.", "a": ["Die Station dimmt das Licht.", "Draußen wird es schwarz und still.", "Warnleuchten färben die Gänge rot."], "m": ["Eine Sirene weckt die Crew.", "Der Bordcomputer bittet ruhig zum Appell.", "In den Schächten tropft grüner Schleim."], "d": ["Die Schlafkapsel von {n} steht offen.", "Das Funksignal von {n} endet in Schleuse 3.", "Im Labor liegt nur noch der Ausweis von {n}."], "q": "Alle Lebenszeichen sind stabil.", "h": "Die Crew schiebt {n} in die Luftschleuse. Zisch.", "w": "Selene nimmt Kurs auf die Erde. An Bord ist kein Mensch mehr.", "v": "Der Scanner wird grün. Die Station ist sauber!"}};
+const X={"dorf": {"i": ["Rabenfurt war ein stilles Dorf.\nBis der Müller Kratzspuren an seiner Tür fand.\nSeitdem traut keiner mehr dem Nachbarn.", "Der Winter kam früh nach Rabenfurt.\nDie Vorräte sind knapp, die Wege verschneit.\nUnd im Schnee führen Pfotenspuren mitten ins Dorf."], "a": ["Die Eulen verstummen.", "Der Wind rüttelt an den Läden.", "Im Wirtshaus erlischt das Feuer."], "m": ["Frost glitzert auf dem Marktplatz.", "Der Bäcker öffnet zitternd seinen Laden.", "Krähen streiten sich auf den Zäunen."], "d": ["Im Heu findet man nur den Hut von {n}.", "Vor der Kapelle liegt der zerrissene Mantel von {n}.", "Der Stuhl von {n} liegt umgeworfen. Das Fenster steht offen."], "q": ["Alle leben. Die Wölfe gingen hungrig zu Bett.", "Eine ruhige Nacht. Zu ruhig."], "h": ["Das Dorf hat entschieden: {n} muss fort.", "Alle Finger zeigen auf {n}."], "w": ["Am Morgen kräht kein Hahn mehr. Die Wölfe haben gesiegt.", "Rabenfurt verschwindet von den Karten. Nur das Heulen bleibt."], "v": ["Die Glocken läuten. Der Spuk ist vorbei!", "Endlich kann Rabenfurt wieder ruhig schlafen."]}, "pirat": {"i": ["Die Schwarze Möwe treibt durch dichten Seenebel.\nSeit dem letzten Hafen ist einer zu viel an Bord.\nOder etwas.", "Ein Sturm hat euch vom Kurs geworfen.\nDer Kompass dreht sich im Kreis.\nUnd unter Deck knurrt es."], "a": ["Irgendwo knarrt eine Luke.", "Der Rum ist leer, die Nacht ist lang.", "Die Wellen flüstern am Rumpf."], "m": ["Der Smutje schlägt auf seinen größten Topf.", "Die Sonne steigt blutrot aus dem Meer.", "Der Papagei krächzt: Appell! Appell!"], "d": ["Zwischen den Fässern liegt nur das Holzbein-Putztuch von {n}.", "Der Säbel von {n} steckt einsam im Mast.", "Die Koje von {n} ist leer und völlig zerkratzt."], "q": ["Alle an Bord. Die Bestien hatten wohl Seekrankheit.", "Niemand fehlt. Nur etwas Zwieback."], "h": ["Meuterei gegen {n}! Ab ins Wasser.", "Der Rat der Matrosen setzt {n} auf einer Sandbank aus."], "w": ["Die Flagge zeigt nun einen Wolfskopf.", "Kein Seemann wagt sich je wieder in diese Gewässer."], "v": ["Land in Sicht! Die Mannschaft ist gerettet.", "Die Glocke läutet, und der Rum fließt."]}, "raum": {"i": ["Funkstille auf Station Selene.\nDie Rettungskapseln sind beschädigt.\nJemand hat das absichtlich getan.", "Ihr erwacht aus dem Kälteschlaf.\nEine Kapsel ist von innen zerbrochen.\nAber niemand fehlt. Noch nicht."], "a": ["Die Schotten schließen zischend.", "Der Generator brummt nur noch leise.", "Ein Scharren wandert durch die Wände."], "m": ["Der Computer wünscht einen überlebbaren Morgen.", "Kaltes Neonlicht flackert an.", "Die Kaffeemaschine piept als Einzige fröhlich."], "d": ["Der Helm von {n} treibt allein durch den Gang.", "Im Frachtraum liegt nur der zerrissene Anzug von {n}.", "Der Sensor von {n} zeigt nur noch Rauschen."], "q": ["Keine Verluste. Der Computer ist fast enttäuscht.", "Alle vollzählig. Vorerst."], "h": ["Abstimmung beendet. {n} wird ins All befördert.", "Die Crew sperrt {n} in die Rettungskapsel und drückt Start."], "w": ["Das Wesen übernimmt das Steuer. Die Erde ahnt nichts.", "Auf Selene gehen die Lichter für immer aus."], "v": ["Das Funkgerät knackt. Die Rettung ist unterwegs!", "Die letzte Probe verglüht. Ihr seid sicher."]}};
+for(const k in X)for(const f in X[k])T[k][f]=[].concat(T[k][f],X[k][f]);
+const eins=a=>pick([].concat(a)),reihe=(a,n)=>[].concat(a)[((S.seed||0)+n)%[].concat(a).length];
+const EICH=['Das Eichhörnchen hat vor die Tür von {n} gekackt!','Platsch! {n} tritt barfuß in ein Eichhörnchenhäufchen.','Vor der Tür von {n} dampft es. Das Eichhörnchen war da.','Das Eichhörnchen hat sich erleichtert, natürlich bei {n}.'];
+R.han=['Draufgänger','Entkommt einmal der Abstimmung.'];R.mando=['Kopfgeldjäger','Darf einmal nachts eine Person ausschalten.'];
+const SW={wolf:['Stormtrooper','Du wählst nachts mit deiner Truppe ein Opfer.'],alpha:['Darth Vader','Du gehörst zu den Stormtroopern und darfst zweimal im Spiel ein zweites Opfer würgen.'],wechsel:['Kylo Ren','Entscheide in der ersten Nacht: dunkle Seite oder Rebellen.'],seher:['Ahsoka','Spüre jede Nacht durch die Macht die Rolle einer Person.'],hexe:['Grogu','Du kannst einmal eine Person heilen und einmal eine mit der Macht besiegen.'],jaeger:['Vizeadmiral Holdo','Wenn du stirbst, reißt du im Hyperraumsprung eine Person mit.'],amor:['Maz Kanata','Verbinde in der ersten Nacht zwei Personen. Stirbt eine, stirbt auch die andere.'],schutz:['R2-D2','Schütze jede Nacht eine Person vor den Stormtroopern.'],dieb:['Jawas','Tausche in der ersten Nacht deine Karte mit einer Person.'],blinzel:['Suchdroide','Du darfst heimlich spähen, während die Stormtrooper wählen.'],bombe:['Todesstern','Wenn du stirbst, sterben deine Nachbarn links und rechts.'],zwilling:['Luke & Leia','Ihr kennt euch und sterbt gemeinsam.'],rot:['Rose Tico','Solange Holdo lebt, können dich die Stormtrooper nicht töten.'],penner:['Lando Calrissian','Du übernachtest jede Nacht bei jemandem. Du stirbst nachts nur, wenn dein Gastgeber stirbt.'],eich:['Jabba the Hutt','Verbiete jede Nacht einer Person, bei der Abstimmung zu reden.'],kind:['Anakin','Wähle ein Vorbild. Stirbt es, wechselst du zur dunklen Seite.'],titan:['Droideka','Dein Schild übersteht den ersten Angriff der Stormtrooper.'],dorf:['Rebell','Keine Spezialkraft. Entlarve am Tag das Imperium.'],han:['Han Solo','Wirst du verurteilt, entkommst du beim ersten Mal.'],mando:['Der Mandalorianer','Du darfst einmal im Spiel nachts eine Person ausschalten.']};
+const RR=()=>S.th=='sw'?SW:R,II=()=>S.th=='sw'?{...I,wolf:'🪖',alpha:'🦹',seher:'⚔️',hexe:'🐸',schutz:'🤖',titan:'🛞',blinzel:'🛰️',bombe:'🌑',eich:'🐌',dieb:'🏜️'}:I;
+const SAY={dieb:'Die Jawas erwachen. Mit wem tauscht ihr die Karte?',wechsel:'Kylo Ren, folgst du der dunklen Seite?',amor:'Maz Kanata erwacht und verbindet zwei Schicksale.',zwilling:'Luke und Leia erwachen und sehen sich an.',kind:'Anakin, wer ist dein Vorbild?',schutz:'R2-D2, wen beschützt du?',penner:'Lando, bei wem übernachtest du?',wolf:'Die Stormtrooper erwachen und wählen ihr Opfer.',seher:'Ahsoka, wessen Rolle willst du spüren?',hexe:'Grogu, sieh dir das Opfer an. Nutzt du die Macht?',eich:'Jabba erwacht. Wen bringt er zum Schweigen?'};
+const pic=r=>{try{return localStorage.getItem('wwp_'+(S.th=='sw'?'sw_':'k_')+r)}catch(e){return null}};
+const ST={dieb:['Der Dieb erwacht. Mit wem tauschst du deine Karte?',1],wechsel:['Wechselwolf, willst du Werwolf sein oder zum Dorf gehören?',0],amor:['Amor erwacht und verliebt zwei Personen.',2],zwilling:['Die Zwillinge erwachen und sehen sich an.',0],kind:['Wildes Kind, wer ist dein Vorbild?',1],schutz:['Wächter, wen beschützt du?',1],penner:['Penner, bei wem übernachtest du?',1],wolf:['Die Werwölfe erwachen und wählen ihr Opfer.',1],seher:['Seherin, wessen Karte willst du sehen?',1],hexe:['Hexe, sieh dir das Opfer an. Nutzt du einen Trank?',0],eich:['Eichhörnchen, vor wessen Tür kackst du heute?',1]};
+const W={"dieb": ["Dieb, wach auf und öffne die Augen.", "Dieb, schließ die Augen und schlaf wieder ein."], "wechsel": ["Wechselwolf, wach auf und öffne die Augen.", "Wechselwolf, schließ die Augen und schlaf wieder ein."], "amor": ["Amor, wach auf und öffne die Augen.", "Amor, schließ die Augen und schlaf wieder ein. Ich tippe jetzt die Verliebten an. Verliebte, öffnet die Augen, seht euch an … und schlaft wieder ein."], "zwilling": ["Zwillinge, wacht auf und öffnet die Augen.", "Zwillinge, schließt die Augen und schlaft wieder ein."], "kind": ["Wildes Kind, wach auf und öffne die Augen.", "Wildes Kind, schließ die Augen und schlaf wieder ein."], "schutz": ["Wächter, wach auf und öffne die Augen.", "Wächter, schließ die Augen und schlaf wieder ein."], "penner": ["Penner, wach auf und öffne die Augen.", "Penner, schließ die Augen und schlaf wieder ein."], "wolf": ["Werwölfe, wacht auf und öffnet die Augen.", "Werwölfe, schließt die Augen und schlaft wieder ein."], "seher": ["Seherin, wach auf und öffne die Augen.", "Seherin, schließ die Augen und schlaf wieder ein."], "hexe": ["Hexe, wach auf und öffne die Augen.", "Hexe, schließ die Augen und schlaf wieder ein."], "eich": ["Eichhörnchen, wach auf und öffne die Augen.", "Eichhörnchen, schließ die Augen und schlaf wieder ein."]};
+W.mando=['Kopfgeldjäger, wach auf und öffne die Augen.','Kopfgeldjäger, schließ die Augen.'];
+const WW=r=>S.th=='sw'?[SW[r][0]+', wach auf und öffne die Augen.',SW[r][0]+', schließ die Augen und schlaf wieder ein.'+(r=='amor'?' Ich tippe jetzt die Verliebten an. Seht euch an und schlaft wieder ein.':'')]:W[r];
+const zu=r=>`<p class="story">„${WW(r)[1]}“</p>`;
+const PL={i:'',a:['','',''],m:[''],d:['{n} ist gestorben.'],q:'Niemand ist gestorben.',h:'{n} wurde verurteilt.',w:'',v:''};
+const th=()=>S.plain?PL:T[S.th];
+ST.mando=['Wen nimmst du ins Visier? Du darfst auch warten.',0];
+const FIRST=['dieb','wechsel','amor','zwilling','kind'];
+let S={step:'setup',names:'',c:{wolf:2,alpha:0,wechsel:0,seher:1,hexe:1,jaeger:1,amor:0,schutz:0,dieb:0,blinzel:0,bombe:0,zwilling:0,rot:0,penner:0,eich:0,kind:0,titan:0},th:'dorf'},show=false,err='';
+try{S=JSON.parse(localStorage.ww2)||S}catch(e){}
+const app=document.getElementById('app');
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pick=a=>a[Math.random()*a.length|0];
+const list=()=>S.names.split('\n').map(s=>s.trim()).filter(Boolean);
+const P=i=>S.p[i],nm=i=>esc(P(i).n),living=()=>S.p.map((x,i)=>i).filter(i=>P(i).a);
+const wolf=i=>['wolf','alpha'].includes(P(i).r),who=r=>living().filter(i=>r=='wolf'?wolf(i):P(i).r==r);
+const I={wolf:'🐺',alpha:'👑',wechsel:'🎭',seher:'🔮',hexe:'🧪',jaeger:'🏹',amor:'💘',schutz:'🛡️',dieb:'🗝️',blinzel:'👀',bombe:'💣',zwilling:'👯',rot:'🧣',penner:'🛏️',eich:'🐿️',kind:'🧒',titan:'🗿',dorf:'🧑‍🌾'};
+const sky=n=>`<svg class="sky" viewBox="0 0 600 150" aria-hidden="true"><rect width="600" height="150" fill="${n?'#131a3f':'#9cc3e6'}"/>${n?[40,110,190,260,330,540,575].map((x,i)=>`<circle cx="${x}" cy="${18+i*23%60}" r="2" fill="#fff"/>`).join(''):''}<circle cx="470" cy="50" r="28" fill="${n?'#f3e9bd':'#ffd35c'}"/><path d="M0 115Q150 60 300 105T600 90V150H0Z" fill="${n?'#232c5c':'#5d8a72'}"/><path d="M0 150V125l20-35 20 35 15-25 20 30h60V105l30-25 30 25v30h40V75l12-25 12 25v60h90l25-45 25 45 20-30 20 30h181v15Z" fill="${n?'#070a18':'#27453d'}"/><g fill="#ffd35c"><rect x="145" y="112" width="9" height="11"/><rect x="230" y="95" width="6" height="10"/></g></svg>`;
+const bigCard=(r,t,x)=>`<div class="box big">${pic(r)?`<img src="${pic(r)}" alt="" style="max-width:100%;max-height:300px;border-radius:12px;margin-top:12px">`:`<div class="ico">${II()[r]}</div>`}<h2>${t}</h2>${x?`<p><b>Deine Fähigkeit</b><br>${x}</p>`:''}</div>`;
+const info=()=>`<details><summary>Spielstand (nur für die Spielleitung)</summary>${S.p.map(x=>`<div class="row ${x.a?'':'tot'}"><span>${esc(x.n)}</span><span>${II()[x.r]} ${RR()[x.r][0]}</span></div>`).join('')}</details>`;
+const photos=ks=>`<details><summary>Eigene Fotos für die Rollenkarten</summary>${ks.map(k=>`<div class="row"><span>${pic(k)?'✅':II()[k]} ${RR()[k][0]}</span><input type="file" accept="image/*" data-pic="${k}" style="width:170px"></div>`).join('')}</details>`;
+function setup(){
+ S.c.han=S.c.han||0;S.c.mando=S.c.mando||0;
+ const L=list(),n=L.length,sum=Object.values(S.c).reduce((a,b)=>a+b,0),t=S.tab||0;
+ const tile=k=>{const c=S.c[k],txt=`<span class="ico">${II()[k]}</span><b>${RR()[k][0]}</b><small>${RR()[k][1]}</small>`;return k=='wolf'?`<div class="tile ${c?'on':''}">${txt}<button data-a="c" data-k="wolf" data-d="-1">−</button> <b>${c}</b> <button data-a="c" data-k="wolf" data-d="1">+</button></div>`:`<button class="tile ${c?'on':''}" data-a="t" data-k="${k}" aria-pressed="${!!c}">${txt}</button>`};
+ let h=sky(true)+`<h1>Werwolf Erzählerbuch</h1><nav class="tabs" ${S.manual?'hidden':''}>${['1. Spieler','2. Rollen','3. Start'].map((x,i)=>`<button class="${i==t?'on':''}" data-a="tab" data-i="${i}">${x}</button>`).join('')}</nav>`;
+ if(t==0)h+=[['manual','App teilt Karten aus','Begleitmodus (eigene Karten)'],['plain','Mit Story','Ohne Story']].map(([k,x,y])=>`<div class="grid"><button data-a="mode" data-k="${k}" data-v="" class="${S[k]?'':'on'}">${x}</button><button data-a="mode" data-k="${k}" data-v="1" class="${S[k]?'on':''}">${y}</button></div>`).join('');
+ if(t==0)h+=`<h2>Wer spielt mit?</h2><p>5 bis 30 Personen, in Sitzreihenfolge. Zum Entfernen antippen.</p><div class="add"><input id="add" placeholder="Name eingeben" aria-label="Name"><button data-a="addp">Hinzufügen</button></div><div class="chips">${L.map((x,i)=>`<button data-a="del" data-i="${i}">${i+1}. ${esc(x)} ✕</button>`).join('')}</div>`;
+ if(t==1)h+=`<h2>Schauplatz und Rollenset</h2><select id="th">${Object.keys(T).map(k=>`<option value="${k}" ${k==S.th?'selected':''}>${T[k].t}</option>`).join('')}</select><p></p><button data-a="auto">✨ Verteilung vorschlagen</button>`+[[S.th=='sw'?'Das Imperium':'Werwölfe',['wolf','alpha','wechsel']],['Kräfte des Dorfes',['seher','hexe','jaeger','schutz','titan','rot','blinzel']],['Sonderlinge',['amor','zwilling','dieb','kind','penner','eich','bombe',...(S.th=='sw'?['han','mando']:[])]]].map(([g,ks])=>`<h2>${g}</h2><div class="grid">${ks.map(tile).join('')}</div>`).join('');
+ if(t==2)h+=`<h2>Deine Runde</h2>${Object.keys(S.c).filter(k=>S.c[k]).map(k=>`<div class="row"><span>${II()[k]} ${RR()[k][0]}</span><b>${S.c[k]}</b></div>`).join('')}<div class="row"><span>${I.dorf} Dorfbewohner</span><b>${Math.max(n-sum,0)}</b></div>`;
+ if(t==2)h+=photos([...Object.keys(S.c).filter(k=>S.c[k]),'dorf']);
+ return h+`<div class="bar"><p class="err">${err}</p><div><b>${n}</b> Personen, <b>${sum}</b> Sonderrollen</div>${S.manual?btn('assign','Rollen vergeben'):t<2?`<button class="go" data-a="tab" data-i="${t+1}">Weiter</button>`:btn('start','Karten austeilen')}</div>`;
+}
+const btn=(a,t)=>`<button class="go" data-a="${a}">${t}</button>`;
+const names=(k,ids,max)=>`<div class="grid">${ids.map(i=>`<button data-a="p" data-k="${k}" data-i="${i}" data-m="${max}" class="${(S.x[k]||[]).includes(i)?'on':''}">${nm(i)}</button>`).join('')}</div>`;
+const one=k=>(S.x[k]||[])[0];
+const card=(t,x)=>`<div class="box"><h2>${t}</h2>${x}</div>`;
+function assign(){
+ return `<h1>Rollen vergeben</h1><p>Teile eure Karten aus und trage ein, wer was hat.</p>${list().map((x,i)=>`<div class="row"><span>${esc(x)}</span><select style="width:60%" data-r="${i}">${Object.keys(R).filter(k=>S.th=='sw'||!['han','mando'].includes(k)).map(k=>`<option value="${k}" ${k==(S.as[x]||'dorf')?'selected':''}>${II()[k]} ${RR()[k][0]}</option>`).join('')}</select></div>`).join('')}${`<h2>Schauplatz und Rollenset</h2><select id="th">${Object.keys(T).map(k=>`<option value="${k}" ${k==S.th?'selected':''}>${T[k].t}</option>`).join('')}</select>`}<p class="err">${err}</p>`+photos(Object.keys(RR()))+btn('go','Spiel beginnen');
+}
+function begin(nl,r){Object.assign(S,{seed:Math.random()*99|0,p:nl.map((x,j)=>({n:x,r:r[j],a:true})),roles:r.slice(),night:1,love:[],twins:[],heal:true,gift:true,alpha:2,chef:null,hunt:[],log:[],story:'',x:{},all:[],why:{},note:[],shot:false})}
+function night(){S.step='nacht';S.k=0;S.x={};S.q=Object.keys(ST).filter(r=>(S.night==1||!FIRST.includes(r))&&(r=='wolf'||S.roles.includes(r)))}
+function stepView(){
+ const r=S.q[S.k],max=ST[r][1],say=S.th=='sw'&&SAY[r]||ST[r][0],L=living(),me=who(r);
+ let h=sky(true)+`<progress value="${S.k+1}" max="${S.q.length}"></progress><p>Nacht ${S.night}, Schritt ${S.k+1} von ${S.q.length}</p><h1>${II()[r]} ${r=='wolf'?(S.th=='sw'?'Stormtrooper':'Werwölfe'):RR()[r][0]}</h1>${S.k==0?`<p class="story">${S.night==1?(S.plain?'':reihe(th().i,0)+'\n\n'):''}„${S.night>1?reihe(th().a,S.night)+' ':''}Alle schließen die Augen und schlafen ein.“</p>`:''}<p class="story">„${WW(r)[0]}“</p><p class="story">„${say}“</p>`;
+ if(!me.length&&!(r=='wechsel'&&S.x.w))return h+'<p>Diese Rolle ist nicht mehr im Spiel. Kurz warten, damit niemand etwas merkt.</p>'+zu(r)+btn('step','Weiter');
+ h+=`<p>Es erwacht: <b>${me.map(nm).join(', ')}</b></p>`;
+ if(r=='wechsel')h+=btn('ww',RR().wolf[0])+btn('wd','Dorf');
+ else if(r=='wolf'){
+  h+=names('opf',L.filter(i=>!wolf(i)),1);
+  if(who('alpha').length&&S.alpha)h+=`<h2>Zweites Opfer (Alpha, noch ${S.alpha}×, freiwillig)</h2>`+names('opf2',L.filter(i=>!wolf(i)&&i!==one('opf')),1);
+  if(who('blinzel').length)h+=`<p>${RR().blinzel[0]} ${who('blinzel').map(nm)} darf jetzt blinzeln.</p>`;
+ }else if(r=='hexe'){
+  const v=[one('opf'),one('opf2')].filter(i=>i!==undefined);
+  h+=card('Opfer der Wölfe',`<p><b>${v.map(nm).join(', ')}</b></p>`);
+  h+=S.heal?'<h2>Heiltrank für</h2>'+names('heil',v,1):'<p>Heiltrank verbraucht.</p>';
+  h+=S.gift?'<h2>Gifttrank für</h2>'+names('gif',L,1):'<p>Gifttrank verbraucht.</p>';
+ }else if(r=='mando')h+=S.shot?'<p>Schuss schon verbraucht.</p>':names('mando',L.filter(i=>!me.includes(i)),1);
+ else if(max)h+=names(r,r=='amor'?L:L.filter(i=>!me.includes(i)),max);
+ if(r=='seher'&&one(r)!==undefined)h+=bigCard(P(one(r)).r,nm(one(r))+': '+RR()[P(one(r)).r][0],'');
+ if(r=='dieb'&&one(r)!==undefined)h+=card('Neue Karte',`<p>${RR()[P(one(r)).r][0]}</p>`);
+ if(r=='amor'&&(S.x.amor||[]).length==2)h+='<p>Tippe die Verliebten an, damit sie sich sehen.</p>';
+ return h+zu(r)+`<p class="err">${err}</p>`+(r=='wechsel'?'':btn('step','Weiter'));
+}
+function render(){
+ try{localStorage.ww2=JSON.stringify(S)}catch(e){}
+ document.body.className=S.step=='nacht'?'nacht':'';
+ let h='';
+ if(S.step=='setup')h=setup();
+ else if(S.step=='assign')h=assign();
+ else if(S.step=='reveal'){
+  const x=P(S.i);
+  h=`<progress value="${S.i}" max="${S.p.length}"></progress><p>Karte ${S.i+1} von ${S.p.length}: Gerät weitergeben an</p><h1>${nm(S.i)}</h1><p>Nur du schaust jetzt auf den Bildschirm.</p>${show?bigCard(x.r,RR()[x.r][0],RR()[x.r][1])+btn('next','Verbergen und weitergeben'):btn('show','Meine Rolle zeigen')}`;
+ }else if(S.step=='nacht')h=stepView();
+ else{
+  const end=S.step=='ende';
+  h=sky(false)+`<h1>${end?S.win:'Tag '+S.night}</h1><div class="box"><p class="story">${S.story}</p></div><div class="box"><h2>Wer starb warum</h2>${report()}${(S.note||[]).map(x=>`<p><small>${x}</small></p>`).join('')}<p><small>Nur für die Spielleitung.</small></p></div>`;
+  if(end)h+=`<h2>Die Rollen</h2>${S.p.map(x=>`<div class="row ${x.a?'':'tot'}"><span>${esc(x.n)}</span><span>${RR()[x.r][0]}</span></div>`).join('')}<h2>Chronik</h2><p class="story">${S.log.join('\n\n')}</p>`+btn('new','Neue Runde');
+  else if(S.hunt.length)h+=`<h2>${nm(S.hunt[0])} war ${RR().jaeger[0]}. Wer stirbt mit?</h2>${names('tgt',living(),1)}`+btn('shot','Schuss abgeben');
+  else if(S.voted)h+=btn('night','Nächste Nacht');
+  else h+=`<h2>Chef*in (1,5 Stimmen)</h2><select id="chef"><option value="">noch niemand</option>${living().map(i=>`<option value="${i}" ${S.chef===i?'selected':''}>${nm(i)}</option>`).join('')}</select><h2>Wen verurteilt die Runde?</h2>${names('vote',living(),1)}${btn('vote','Urteil vollstrecken')}`;
+ }
+ if(S.step!='setup'&&S.step!='ende')h+='<p><button data-a="quit">Runde abbrechen</button></p>';
+ if(S.step=='nacht'||S.step=='tag')h+=info();
+ app.innerHTML=h;
+}
+function kill(i,out,why){
+ if(i===undefined||!P(i).a)return;
+ P(i).a=false;out.push(i);S.why=S.why||{};S.why[i]=why;(S.all=S.all||[]).push({i,w:why,t:(S.step=='nacht'?'Nacht ':'Tag ')+S.night});
+ if(P(i).r=='jaeger')S.hunt.push(i);
+ for(const pair of [S.love,S.twins])if(pair.includes(i))pair.forEach(j=>kill(j,out,(pair===S.love?'Liebeskummer wegen ':'Zwillingstod wegen ')+nm(i)));
+ S.p.forEach(x=>{if(x.r=='kind'&&x.model===i&&x.a)x.r='wolf'});
+ if(P(i).r=='bombe'){const n=S.p.length;for(const d of [-1,1])for(let s=1;s<n;s++){const j=(i+d*s+n*n)%n;if(P(j).a||out.includes(j)){kill(j,out,RR().bombe[0]+': Nachbar von '+nm(i));break}}}
+}
+const deaths=(out,first)=>out.map((i,k)=>{const w=S.why[i];if(k==0&&first)return first.replace('{n}',nm(i))+` ${nm(i)} war: ${RR()[P(i).r][0]}.`;return (w.startsWith('Angriff')?pick(th().d).replace('{n}',nm(i)):nm(i)+' ist gestorben ('+w+').')+` ${nm(i)} war: ${II()[P(i).r]} ${RR()[P(i).r][0]}.`}).join('\n');
+const report=()=>(S.all||[]).map(d=>`<div class="row"><span><b>${nm(d.i)}</b> (${RR()[P(d.i).r][0]})<br><small>${d.w}</small></span><small>${d.t}</small></div>`).join('')||'<p>Noch niemand.</p>';
+function tell(t){t=t.replace('\n\n ','\n\n');if(!t)return;S.story=S.story?S.story+'\n\n'+t:t;S.log.push(t)}
+function check(){
+ if(S.hunt.length)return;
+ const L=living(),w=L.filter(wolf).length,T_=th();let t;
+ if(L.length==2&&w==1&&L.every(i=>S.love.includes(i))){S.win='Die Liebe siegt';t=`Nur ${nm(L[0])} und ${nm(L[1])} sind übrig.`}
+ else if(!w&&!who('wechsel').length){S.win=S.th=='sw'?'Die Rebellion siegt':'Das Dorf siegt';t=eins(T_.v)}
+ else if(w&&w>=L.length-w){S.win=S.th=='sw'?'Das Imperium siegt':'Die Wölfe siegen';t=eins(T_.w)}
+ else return;
+ S.step='ende';tell(t);
+}
+function dawn(){
+ const x=S.x,out=[],heil=one('heil'),host=one('penner');
+ if(heil!==undefined)S.heal=false;
+ if(x.opf2&&x.opf2.length)S.alpha--;
+ S.note=[];
+ [one('opf'),one('opf2')].forEach((v,n)=>{
+  if(v===undefined)return;
+  const p=P(v),safe=v===heil?'geheilt':v===one('schutz')?'beschützt':p.r=='penner'?'nicht zu Hause':p.r=='rot'&&who('jaeger').length?'durch '+RR().jaeger[0]+' sicher':p.r=='titan'&&!p.hit?'Schutzschild (erstes Leben verloren)':'';
+  if(safe){if(p.r=='titan')p.hit=true;S.note.push(nm(v)+' wurde angegriffen, überlebt: '+safe);return}
+  kill(v,out,'Angriff: '+(n?RR().alpha[0]+' (zweites Opfer)':RR().wolf[0]));
+ });
+ const g=one('gif'),m=one('mando');
+ if(g!==undefined){S.gift=false;if(P(g).r!='penner')kill(g,out,'Gift oder Macht von '+RR().hexe[0])}
+ if(m!==undefined){S.shot=true;if(P(m).r!='penner')kill(m,out,'Ausgeschaltet von '+RR().mando[0])}
+ if(host!==undefined&&out.includes(host))who('penner').forEach(i=>kill(i,out,'Gastgeber '+nm(host)+' ist gestorben'));
+ S.story='';S.voted=false;S.step='tag';
+ tell('„Es wird Morgen. Alle wachen auf und öffnen die Augen.“\n\n'+pick(th().m)+' '+(out.length?deaths(out):eins(th().q)));
+ const e=one('eich');
+ if(e!==undefined&&P(e).a)tell(`${(S.th=='sw'?'Jabba hat {n} zum Schweigen verdonnert.':pick(EICH)).replace('{n}',nm(e))} ${nm(e)} darf bei der Abstimmung nicht reden.`);
+ S.x={};check();
+}
+function advance(){err='';if(++S.k>=S.q.length)dawn()}
+function addNames(){
+ const L=list(),el=document.getElementById('add');err='';
+ for(const x of el.value.split(',').map(v=>v.trim()).filter(Boolean)){if(L.includes(x))err=esc(x)+' steht schon auf der Liste.';else if(L.length<30)L.push(x);else err='Höchstens 30 Personen.'}
+ S.names=L.join('\n');render();document.getElementById('add').focus();
+}
+app.addEventListener('change',e=>{
+ const k=e.target.dataset.pic;
+ if(e.target.id=='th'){if(S.th!='sw')S.c.han=S.c.mando=0;render()}
+ if(!k||!e.target.files[0])return;
+ const img=new Image();
+ img.onload=()=>{const f=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*f;c.height=img.height*f;c.getContext('2d').drawImage(img,0,0,c.width,c.height);err='';try{localStorage.setItem('wwp_'+(S.th=='sw'?'sw_':'k_')+k,c.toDataURL('image/jpeg',.8))}catch(x){err='Das Foto konnte nicht gespeichert werden.'}URL.revokeObjectURL(img.src);render()};
+ img.onerror=()=>{err='Dieses Bildformat geht nicht. Nimm JPG oder PNG.';render()};
+ img.src=URL.createObjectURL(e.target.files[0]);
+});
+app.addEventListener('keydown',e=>{if(e.target.id=='add'&&e.key=='Enter')addNames()});
+app.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.r)S.as[list()[t.dataset.r]]=t.value;
+ if(t.id=='names'){S.names=t.value;try{localStorage.ww2=JSON.stringify(S)}catch(x){}}
+ if(t.id=='th')S.th=t.value;
+ if(t.id=='chef')S.chef=t.value===''?null:+t.value;
+});
+app.addEventListener('change',e=>{if(e.target.id=='names')setTimeout(render,200)});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,k=b.dataset.k,n=list().length;err='';
+ if(a=='addp'){addNames();return}
+ if(a=='del'){S.names=list().filter((x,i)=>i!=b.dataset.i).join('\n');render();return}
+ if(a=='tab'){S.tab=+b.dataset.i}
+ if(a=='t'){S.c[k]=S.c[k]?0:k=='zwilling'?2:1;render();return}
+ let top=true;
+ if(a=='quit'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich abbrechen? Noch einmal tippen';return}S.step='setup';show=false}
+ if(a=='c'){top=false;const m=k=='wolf'?14:k=='zwilling'?2:1,d=+b.dataset.d*(k=='zwilling'?2:1);S.c[k]=Math.min(m,Math.max(0,S.c[k]+d))}
+ if(a=='auto'){top=false;for(const r in S.c)S.c[r]=0;Object.assign(S.c,{wolf:Math.max(1,Math.round(n/5)),seher:1,hexe:+(n>=7),jaeger:+(n>=9),amor:+(n>=11),schutz:+(n>=13),kind:+(n>=15),eich:+(n>=17),zwilling:n>=20?2:0,titan:+(n>=23)})}
+ if(a=='p'){
+  top=false;const i=+b.dataset.i;let s=S.x[k]||[];
+  s=s.includes(i)?s.filter(j=>j!==i):[...s,i].slice(-b.dataset.m);S.x[k]=s;
+ }
+ if(a=='start'){
+  const nl=list(),sum=Object.values(S.c).reduce((x,y)=>x+y,0),w=S.c.wolf+S.c.alpha;
+  if(n<5||n>30)err='Trage 5 bis 30 Namen ein.';
+  else if(new Set(nl).size<n)err='Jeder Name darf nur einmal vorkommen.';
+  else if(sum>n)err='Mehr Sonderrollen als Personen. Verringere die Rollen.';
+  else if(!w||(w+S.c.wechsel)*2>=n)err='Wähle mindestens einen Wolf und insgesamt weniger als die Hälfte.';
+  else{
+   const r=[];for(const q in S.c)for(let j=0;j<S.c[q];j++)r.push(q);
+   while(r.length<n)r.push('dorf');
+   for(let j=n-1;j>0;j--){const m=Math.random()*(j+1)|0;[r[j],r[m]]=[r[m],r[j]]}
+   S.step='reveal';S.i=0;begin(nl,r);
+  }
+ }
+ if(a=='mode')S[k]=b.dataset.v?1:0;
+ if(a=='assign'){if(n<5||n>30)err='Trage 5 bis 30 Namen ein.';else if(new Set(list()).size<n)err='Jeder Name darf nur einmal vorkommen.';else{S.as=S.as||{};S.step='assign'}}
+ if(a=='go'){
+  const nl=list(),r=nl.map(x=>S.as[x]||'dorf'),c=q=>r.filter(v=>v==q).length,w=c('wolf')+c('alpha');
+  const dup=Object.keys(R).find(q=>!['wolf','dorf','zwilling'].includes(q)&&c(q)>1);
+  if(!w||(w+c('wechsel'))*2>=n)err='Wähle mindestens einen Wolf und weniger als die Hälfte Wölfe.';
+  else if(dup)err=RR()[dup][0]+' darf nur einmal vorkommen.';
+  else if(c('zwilling')&&c('zwilling')!=2)err='Es braucht genau zwei Zwillinge.';
+  else{begin(nl,r);night()}
+  if(err)top=false;
+ }
+ if(a=='show')show=true;
+ if(a=='next'){show=false;if(++S.i==S.p.length)night()}
+ if(a=='ww'||a=='wd'){P(who('wechsel')[0]).r=a=='ww'?'wolf':'dorf';advance()}
+ if(a=='step'){
+  const r=S.q[S.k],c=(S.x[r=='wolf'?'opf':r]||[]).length,need=who(r).length?ST[r][1]:0;
+  if(need&&c<need){err=need==2?'Wähle zwei Personen.':'Wähle eine Person.';top=false}
+  else{
+   if(r=='amor'&&c)S.love=S.x.amor;
+   if(r=='dieb'&&c){const d=who('dieb')[0],t=one('dieb'),x=P(t).r;P(t).r='dieb';P(d).r=x}
+   if(r=='zwilling')S.twins=who('zwilling');
+   if(r=='kind'&&c)P(who('kind')[0]).model=one('kind');
+   advance();
+  }
+ }
+ if(a=='vote'){const out=[],v=one('vote');if(v!==undefined&&P(v).r=='han'&&!P(v).fled){P(v).fled=true;S.voted=true;S.x={};tell(nm(v)+' entkommt in letzter Sekunde.');render();return}kill(v,out,'Abstimmung');S.voted=true;S.x={};tell(out.length?deaths(out,eins(th().h)):'Die Runde kann sich nicht einigen.');check()}
+ if(a=='shot'){const out=[],h=S.hunt.shift();kill(one('tgt'),out,'Mitgerissen von '+nm(h));S.x={};if(out.length)tell('Ein letzter Schuss hallt. '+deaths(out));check()}
+ if(a=='night'){S.night++;night()}
+ if(a=='new')S.step='setup';
+ render();if(top)scrollTo(0,0);
+});
+render();
+</script>
+</body>
+</html>
